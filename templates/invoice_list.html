@@ -1,292 +1,384 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoices | BillFlow</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Invoice Records | Advanced Billing System with QR</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
-        .container {
-            max-width: 1320px;
-            margin: 0 auto;
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            color: #293443;
         }
 
-        .header {
+        .page-container {
+            max-width: 1250px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
             display: flex;
             justify-content: space-between;
-            align-items: flex-end;
+            align-items: center;
             flex-wrap: wrap;
             gap: 15px;
-            margin-bottom: 22px;
+            margin-bottom: 25px;
         }
 
-        .header h1 {
+        .page-heading h2 {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #788392;
             margin: 0;
-            font-size: 28px;
-        }
-
-        .header p {
-            margin: 6px 0 0;
-            color: var(--bf-muted);
-        }
-
-        .table-card {
-            background: #ffffff;
-            border: 1px solid var(--bf-line);
-            border-radius: 14px;
-            box-shadow: var(--bf-shadow);
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            min-width: 1080px;
-        }
-
-        th,
-        td {
-            padding: 14px 12px;
-            text-align: left;
-            vertical-align: top;
             font-size: 14px;
         }
 
-        td.num,
-        th.num {
-            text-align: right;
+        .summary-panel {
+            background: #ffffff;
+            border: 1px solid #e7ebf0;
+            border-radius: 9px;
+            padding: 19px 22px;
+            margin-bottom: 22px;
+        }
+
+        .summary-panel small {
+            color: #788392;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .summary-panel h3 {
+            font-size: 27px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .table-panel {
+            background: #ffffff;
+            border: 1px solid #e7ebf0;
+            border-radius: 9px;
+            padding: 22px;
+        }
+
+        .table-panel h5 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .table thead th {
+            background: #f5f7fa;
+            color: #687586;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            padding: 14px;
             white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 15px 14px;
+            font-size: 14px;
+            vertical-align: middle;
         }
 
         .invoice-number {
-            color: var(--bf-ink);
             font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .muted {
-            color: var(--bf-muted);
-            font-size: 12px;
-        }
-
-        .item-line {
-            margin-bottom: 6px;
-            line-height: 1.4;
-        }
-
-        .item-line:last-child {
-            margin-bottom: 0;
+            color: #315c91;
         }
 
         .amount {
-            color: #11875a;
-            font-weight: 800;
+            font-weight: 700;
+            color: #253b54;
         }
 
-        .qr-cell {
-            text-align: center;
-        }
-
-        .qr-image {
-            display: block;
-            width: 84px;
-            height: 84px;
-            margin: 0 auto 6px;
-            padding: 4px;
-            border: 1px solid var(--bf-line);
-            border-radius: 8px;
-            background: #ffffff;
-        }
-
-        .qr-download {
-            color: var(--bf-blue);
-            font-size: 12px;
-            font-weight: 600;
+        .view-btn {
+            background: #edf3fa;
+            color: #315c91;
+            border: none;
+            border-radius: 5px;
+            padding: 7px 13px;
+            font-size: 13px;
             text-decoration: none;
+            display: inline-block;
         }
 
-        .qr-download:hover {
-            text-decoration: underline;
+        .view-btn:hover {
+            background: #315c91;
+            color: #ffffff;
         }
 
-        .row-actions {
-            display: grid;
-            gap: 6px;
-            min-width: 118px;
-        }
-
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding: 20px;
-        }
-
-        .pagination span {
-            color: var(--bf-muted);
-            font-weight: 600;
-        }
-
-        .empty {
-            padding: 40px 20px;
+        .empty-message {
+            padding: 40px 10px !important;
             text-align: center;
-            color: var(--bf-muted);
+            color: #8993a0;
         }
 
-        @media (max-width: 600px) {
-            .header h1 {
-                font-size: 23px;
+        .qr-preview-btn {
+    width: 34px;
+    height: 32px;
+    border: 1px solid #dce8e2;
+    border-radius: 5px;
+    background: #f0f8f3;
+    color: #218653;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.qr-preview-btn:hover {
+    background: #218653;
+    color: #ffffff;
+}
+
+.qr-image-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #e5e9ed;
+    border-radius: 8px;
+}
+
+.qr-image-container img {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+}
+.pdf-download-btn {
+    width: 34px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #f0dddd;
+    border-radius: 5px;
+    background: #fff5f5;
+    color: #c74747;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.pdf-download-btn:hover {
+    background: #c74747;
+    color: #ffffff;
+}
+
+        @media (max-width: 768px) {
+            .page-container {
+                margin: 25px auto;
+            }
+
+            .table-panel {
+                padding: 14px;
             }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
 </head>
 
-<body class="app-page">
-{% include "includes/app_nav.html" %}
-<div class="app-content">
-<div class="container">
+<body>
 
-    <div class="header">
+<div class="page-container">
+
+    <div class="page-heading">
         <div>
-            <h1>Invoices</h1>
-            <p>
-                {% if request.user.is_staff %}
-                    Every invoice in the system with its QR code.
-                {% else %}
-                    Invoices you have created, with their QR codes.
-                {% endif %}
-            </p>
+            <h2>Invoice Records</h2>
+            <p>Review and manage invoices generated in the system.</p>
         </div>
 
-        {% if not request.user.is_staff %}
-            <a href="{% url 'invoice_create' %}" class="bf-btn">+ New Invoice</a>
-        {% endif %}
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm">
+            Back to Home
+        </a>
     </div>
 
-    <div class="table-card">
+    <div class="summary-panel">
+        <small>Total Invoices Generated</small>
+        <h3>{{ total_invoices }}</h3>
+    </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Invoice</th>
-                    <th>Customer</th>
-                    <th>Date</th>
-                    <th>Products</th>
-                    <th class="num">Subtotal</th>
-                    <th class="num">GST</th>
-                    <th class="num">Total</th>
-                    <th>QR Code</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+    <div class="table-panel">
 
-            <tbody>
+        <h5>All Invoice Details</h5>
 
-                {% for invoice in invoices %}
+        <div class="table-responsive">
 
-                <tr>
-                    <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+            <table class="table table-hover align-middle mb-0">
 
-                    <td class="invoice-number">{{ invoice.invoice_number }}</td>
+                <thead>
+                    <tr>
+                        <th>Invoice No.</th>
+                        <th>Customer</th>
+                        <th>Distributor</th>
+                        <th>Invoice Date</th>
+                        <th>Total Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-                    <td>{{ invoice.customer.name }}</td>
+                <tbody>
 
-                    <td style="white-space: nowrap;">{{ invoice.invoice_date|date:"d M Y" }}</td>
+                    {% for invoice in invoices %}
 
-                    <!-- Product summary -->
-                    <td style="min-width: 210px;">
-                        {% for item in invoice.items.all %}
-                            <div class="item-line">
-                                <strong>{{ item.product.name }}</strong><br>
-                                <span class="muted">
-                                    {{ item.quantity }} × ₹{{ item.price }} = ₹{{ item.total }}
-                                </span>
-                            </div>
-                        {% empty %}
-                            <span class="muted">No products</span>
-                        {% endfor %}
-                        <div class="muted" style="margin-top: 6px;">
-                            {{ invoice.product_count }} product{{ invoice.product_count|pluralize }}
+                    <tr>
+                        <td>
+                            <span class="invoice-number">
+                                {{ invoice.invoice_number|default:invoice.id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ invoice.customer|default:"N/A" }}
+                        </td>
+
+                        <td>
+                            {{ invoice.distributor|default:"N/A" }}
+                        </td>
+
+                        <td>
+                            {{ invoice.invoice_date|date:"d M Y"|default:"N/A" }}
+                        </td>
+
+                        <td>
+                            <span class="amount">
+                                ₹ {{ invoice.grand_total|default:"0.00" }}
+                            </span>
+                        </td>
+
+                        <td>
+    <div class="d-flex align-items-center gap-2">
+
+        <!-- Existing invoice preview -->
+        <a href="{% url 'invoice_preview' invoice.id %}"
+           class="view-btn"
+           title="View Invoice">
+            <i class="bi bi-eye"></i>
+        </a>
+
+        <!-- QR preview button -->
+        <button type="button"
+                class="qr-preview-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#qrModal{{ invoice.id }}"
+                title="Preview QR Code">
+
+            <i class="bi bi-qr-code"></i>
+
+        </button>
+
+        <!-- Download PDF -->
+        <a href="{% url 'download_invoice_pdf' invoice.id %}"
+           class="pdf-download-btn"
+           title="Download PDF">
+            <i class="bi bi-file-earmark-pdf"></i>
+        </a>
+
+        <!-- QR Preview Popup -->
+        <div class="modal fade"
+             id="qrModal{{ invoice.id }}"
+             tabindex="-1"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Invoice QR Code
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal">
+                        </button>
+                    </div>
+
+                    <div class="modal-body text-center">
+
+                        <h6>
+                            {{ invoice.invoice_number }}
+                        </h6>
+
+                        <p class="text-muted small">
+                            {{ invoice.customer.name }}
+                        </p>
+
+                        <div class="qr-image-container">
+
+                            {% if invoice.qr_code %}
+    <img
+        src="data:image/png;base64,{{ invoice.qr_code }}"
+        alt="QR Code for {{ invoice.invoice_number }}"
+        style="width: 220px; height: 220px; object-fit: contain;"
+    >
+{% else %}
+    <p class="text-danger">
+        QR code is not available.
+    </p>
+{% endif %}
+
                         </div>
-                    </td>
 
-                    <td class="num">₹{{ invoice.subtotal }}</td>
+                        <p class="small text-muted mt-3 mb-0">
+                            Scan this QR code to view invoice details.
+                        </p>
 
-                    <td class="num">₹{{ invoice.gst_amount }}</td>
+                    </div>
 
-                    <td class="num amount">₹{{ invoice.grand_total }}</td>
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-secondary btn-sm"
+                                data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
 
-                    <!-- QR code -->
-                    <td class="qr-cell">
-                        {% if invoice.qr_code %}
-                            <img
-                                src="data:image/png;base64,{{ invoice.qr_code }}"
-                                alt="QR code for {{ invoice.invoice_number }}"
-                                class="qr-image"
-                            >
-                            <a
-                                href="data:image/png;base64,{{ invoice.qr_code }}"
-                                download="invoice_{{ invoice.invoice_number }}_QR.png"
-                                class="qr-download"
-                            >
-                                ⤓ Download QR
-                            </a>
-                        {% else %}
-                            <span class="muted">QR not available</span>
-                        {% endif %}
-                    </td>
+                </div>
 
-                    <!-- Actions -->
-                    <td>
-                        <div class="row-actions">
-                            <a href="{% url 'invoice_preview' invoice.id %}" class="bf-btn bf-btn-sm">Preview</a>
-                            <a href="{% url 'invoice_pdf' invoice.id %}" class="bf-btn bf-btn-light bf-btn-sm">Download PDF</a>
-                            <a href="{% url 'invoice_details' invoice.id %}" class="bf-btn bf-btn-light bf-btn-sm">View Details</a>
-                        </div>
-                    </td>
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="10" class="empty">
-                        No invoices yet.
-                        {% if not request.user.is_staff %}
-                            <a href="{% url 'invoice_create' %}">Create your first invoice</a>.
-                        {% endif %}
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-        </table>
-
-        <!-- Pagination -->
-        {% if page_obj.has_other_pages %}
-        <div class="pagination">
-            {% if page_obj.has_previous %}
-                <a href="?page=1" class="bf-btn bf-btn-light bf-btn-sm">« First</a>
-                <a href="?page={{ page_obj.previous_page_number }}" class="bf-btn bf-btn-light bf-btn-sm">‹ Previous</a>
-            {% endif %}
-
-            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="bf-btn bf-btn-light bf-btn-sm">Next ›</a>
-                <a href="?page={{ page_obj.paginator.num_pages }}" class="bf-btn bf-btn-light bf-btn-sm">Last »</a>
-            {% endif %}
+            </div>
         </div>
-        {% endif %}
 
+    </div>
+</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty-message">
+                            <h6>No invoice records found.</h6>
+                            <p class="mb-0">
+                                Invoices will appear here after they are created.
+                            </p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
     </div>
 
 </div>
-</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

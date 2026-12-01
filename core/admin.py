@@ -1,4 +1,3 @@
- 
 from django.contrib import admin
 
 from .models import (
@@ -177,6 +176,8 @@ class InvoiceAdmin(admin.ModelAdmin):
     )
 
     inlines = [InvoiceItemInline]
+
+    readonly_fields = ("invoice_date",)
 
 
 # ==========================================

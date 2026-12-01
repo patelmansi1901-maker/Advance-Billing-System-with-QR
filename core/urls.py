@@ -53,6 +53,10 @@ urlpatterns = [
 
     path('invoices/', invoice_list, name='invoice_list'),
 
+    path('invoice/<int:invoice_id>/qr-preview/', views.invoice_qr_preview, name='invoice_qr_preview'),
+
+    path('invoice/<int:invoice_id>/download/', views.download_invoice_pdf, name='download_invoice_pdf'),
+
     path('invoice/<int:invoice_id>/details/', views.invoice_details, name='invoice_details'),
 
     path("admin-forgot-password/", views.admin_forgot_password, name="admin_forgot_password"),

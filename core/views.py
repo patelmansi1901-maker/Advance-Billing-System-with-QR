@@ -1548,6 +1548,7 @@ def build_invoice_qr_data(invoice):
     return "data:image/png;base64," + encoded_image
 
 
+
 @login_required
 def invoice_pdf(request, invoice_id):
 
@@ -1592,7 +1593,10 @@ def invoice_pdf(request, invoice_id):
     )
 
     if pdf_status.err:
-        return HttpResponse("PDF generation failed.")
+        return HttpResponse(
+            "PDF generation failed.",
+            status=500
+        )
 
     return response
 
@@ -1658,87 +1662,155 @@ def link_callback(uri, rel):
 @login_required
 def invoice_list(request):
 
-    # 1. Fetch invoice data and related customer/product information
+    # Get all invoices from the database
     invoices = Invoice.objects.select_related(
         'customer',
         'distributor'
-    ).prefetch_related(
-        'items__product'
-    ).annotate(
-        product_count=Count('items', distinct=True)
-    ).order_by('-invoice_date', '-id')
+    ).order_by('-id')
 
-    # 2. Distributor can see their own invoices.
-    # Admin can see all invoices.
-    if not request.user.is_staff:
-        invoices = invoices.filter(distributor=request.user)
-
-    # 3. Pagination: 10 invoices per page
-    paginator = Paginator(invoices, 10)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-
-    # 4. Generate QR code using actual invoice and item data
-    for invoice in page_obj:
-
-        product_summary = []
-
-        for item in invoice.items.all():
-            product_summary.append({
-                'product_name': item.product.name,
-                'quantity': item.quantity,
-                'price': str(item.price),
-                'gst_rate': str(item.gst_rate),
-                'total': str(item.total),
-            })
-
-        invoice_data = {
-            'invoice_number': invoice.invoice_number,
-            'customer_name': invoice.customer.name,
-            'invoice_date': (
-                invoice.invoice_date.isoformat()
-                if invoice.invoice_date else ''
-            ),
-            'product_count': invoice.product_count,
-            'products': product_summary,
-            'subtotal': str(invoice.subtotal),
-            'gst_amount': str(invoice.gst_amount),
-            'grand_total': str(invoice.grand_total),
-        }
-
-        qr = qrcode.QRCode(
-            version=1,
-            error_correction=qrcode.constants.ERROR_CORRECT_M,
-            box_size=8,
-            border=4
-        )
-
-        qr.add_data(json.dumps(invoice_data))
-        qr.make(fit=True)
-
-        qr_image = qr.make_image(
-            fill_color='black',
-            back_color='white'
-        )
-
-        buffer = BytesIO()
-        qr_image.save(buffer, format='PNG')
-
-        invoice.qr_code = base64.b64encode(
-            buffer.getvalue()
-        ).decode('utf-8')
-
-    # 5. Send dynamic data to HTML template
     context = {
-        'invoices': page_obj,
-        'page_obj': page_obj,
+        'invoices': invoices,
+        'total_invoices': invoices.count(),
     }
+
+    return render(request, 'invoice_list.html', context)
+
+@login_required
+def invoice_qr_preview(request, invoice_id):
+
+    # Find the selected invoice
+    invoice = get_object_or_404(
+        Invoice,
+        id=invoice_id
+    )
+
+    # Distributor can only view their own invoice
+    if not request.user.is_staff:
+        if invoice.distributor != request.user:
+            return HttpResponseForbidden(
+                "You are not allowed to view this QR code."
+            )
+
+    # Prepare product information
+    product_summary = []
+
+    for item in invoice.items.select_related('product').all():
+        product_summary.append({
+            'product_name': item.product.name,
+            'quantity': item.quantity,
+            'price': str(item.price),
+            'gst_rate': str(item.gst_rate),
+            'total': str(item.total),
+        })
+
+    invoice_data = {
+        'invoice_number': invoice.invoice_number,
+        'customer_name': invoice.customer.name,
+        'invoice_date': (
+            invoice.invoice_date.isoformat()
+            if invoice.invoice_date else ''
+        ),
+        'products': product_summary,
+        'subtotal': str(invoice.subtotal),
+        'gst_amount': str(invoice.gst_amount),
+        'grand_total': str(invoice.grand_total),
+    }
+
+    # Generate QR code
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=10,
+        border=4
+    )
+
+    qr.add_data(json.dumps(invoice_data))
+    qr.make(fit=True)
+
+    qr_image = qr.make_image(
+        fill_color='black',
+        back_color='white'
+    )
+
+    buffer = BytesIO()
+    qr_image.save(buffer, format='PNG')
+
+    qr_base64 = base64.b64encode(
+        buffer.getvalue()
+    ).decode('utf-8')
 
     return render(
         request,
-        'invoice_list.html',
-        context
+        'invoice_qr_preview.html',
+        {
+            'invoice': invoice,
+            'qr_code': qr_base64,
+        }
     )
+
+@login_required
+def download_invoice_pdf(request, invoice_id):
+
+    # Fetch the selected invoice from the database
+    invoice = get_object_or_404(
+        Invoice.objects.select_related(
+            'customer',
+            'distributor'
+        ).prefetch_related(
+            'items__product'
+        ),
+        id=invoice_id
+    )
+
+    # Restrict distributors to their own invoices
+    if not request.user.is_staff:
+        if invoice.distributor != request.user:
+            return HttpResponseForbidden(
+                "You are not allowed to download this invoice."
+            )
+
+    # Fetch products belonging to this invoice
+    invoice_items = invoice.items.select_related(
+        'product'
+    ).all()
+
+    # Prepare invoice information for the PDF
+    context = {
+        'invoice': invoice,
+        'customer': invoice.customer,
+        'distributor': invoice.distributor,
+        'invoice_items': invoice_items,
+    }
+
+    # Load the existing invoice PDF HTML template
+    template = get_template('invoice_pdf.html')
+    html = template.render(context)
+
+    # Convert HTML into PDF
+    pdf_buffer = BytesIO()
+
+    pdf_status = pisa.CreatePDF(
+        html,
+        dest=pdf_buffer
+    )
+
+    if pdf_status.err:
+        return HttpResponse(
+            "Unable to generate invoice PDF.",
+            status=500
+        )
+
+    # Prepare the downloadable PDF response
+    response = HttpResponse(
+        pdf_buffer.getvalue(),
+        content_type='application/pdf'
+    )
+
+    response['Content-Disposition'] = (
+        f'attachment; filename="Invoice_{invoice.id}.pdf"'
+    )
+
+    return response
 
 # Check whether logged-in user is an admin
 def is_admin_user(user):

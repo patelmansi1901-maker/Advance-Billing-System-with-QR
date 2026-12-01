@@ -49,12 +49,12 @@ class Customer(models.Model):
 
     # Link each customer to the distributor who created the record.
     distributor = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="customers",
-    )
+    User,
+    on_delete=models.PROTECT,
+    related_name='created_customers',
+    null=True,
+    blank=True
+)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -168,25 +168,31 @@ import uuid
 from django.db import models
 from django.contrib.auth.models import User
 
+
 class Invoice(models.Model):
-    invoice_number = models.CharField(max_length=30, unique=True)
+
+    invoice_number = models.CharField(
+        max_length=30,
+        unique=True
+    )
 
     customer = models.ForeignKey(
-        'core.Customer',
-        on_delete=models.CASCADE,
+        Customer,
+        on_delete=models.PROTECT,
         related_name='invoices'
     )
 
-    # Nullable so existing invoices can be migrated safely.
     distributor = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='invoices'
-    )
+    User,
+    on_delete=models.PROTECT,
+    related_name='invoices',
+    null=True,
+    blank=True
+)
 
-    invoice_date = models.DateTimeField(auto_now_add=True)
+    invoice_date = models.DateField(
+        auto_now_add=True
+    )
 
     subtotal = models.DecimalField(
         max_digits=12,
@@ -206,17 +212,13 @@ class Invoice(models.Model):
         default=0
     )
 
-    qr_code = models.ImageField(
-    upload_to='invoice_qr_codes/',
-    blank=True,
-    null=True
-    )
-
     def __str__(self):
         return self.invoice_number
 
 
+
 class InvoiceItem(models.Model):
+
     invoice = models.ForeignKey(
         Invoice,
         on_delete=models.CASCADE,
@@ -224,7 +226,7 @@ class InvoiceItem(models.Model):
     )
 
     product = models.ForeignKey(
-        'core.Product',
+        Product,
         on_delete=models.PROTECT
     )
 
@@ -242,32 +244,12 @@ class InvoiceItem(models.Model):
     )
 
     total = models.DecimalField(
-    max_digits=12,
-    decimal_places=2,
-    default=0
-)
-    def save(self, *args, **kwargs):
-        if self.product_id:
-            self.price = self.product.price
-            self.gst_rate = Decimal(
-                str(self.product.gst_rate or "0")
-            )
-
-        self.price = Decimal(str(self.price))
-        self.gst_rate = Decimal(str(self.gst_rate or "0"))
-
-        item_subtotal = self.price * self.quantity
-
-        item_gst = (
-            item_subtotal * self.gst_rate / Decimal("100")
-        )
-
-        self.total = item_subtotal + item_gst
-
-        super().save(*args, **kwargs)
+        max_digits=12,
+        decimal_places=2
+    )
 
     def __str__(self):
-        return f"{self.product.name} - {self.quantity}"
+        return f"{self.invoice.invoice_number} - {self.product.name}"
 
     
 from decimal import Decimal
