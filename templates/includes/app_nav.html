@@ -46,9 +46,7 @@
 
             {% if request.user.is_staff %}
                 <a href="{% url 'admin_reports' %}"
-                   class="{% if current == 'admin_reports' %}active{% endif %}">Reports</a>
-                <a href="{% url 'admin_register_page' %}"
-                   class="{% if current == 'admin_register_page' %}active{% endif %}">Add Admin</a>
+                    class="{% if current == 'admin_reports' %}active{% endif %}">Reports</a>
             {% else %}
                 <a href="{% url 'distributor_profile' %}"
                    class="{% if current == 'distributor_profile' or current == 'update_distributor_profile' %}active{% endif %}">My Profile</a>

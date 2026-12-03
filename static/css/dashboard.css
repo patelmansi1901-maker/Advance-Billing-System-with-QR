@@ -49,3 +49,50 @@ a:focus-visible,button:focus-visible{outline:3px solid #9cc2ff;outline-offset:2p
 @media(max-width:1150px){.dashboard-layout{grid-template-columns:220px minmax(0,1fr)}.dashboard-main{padding:22px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.dashboard-layout{grid-template-columns:1fr}.sidebar{position:relative;height:auto;min-height:0;padding:15px;overflow:visible}.logo{margin:0 5px 15px}.sidebar-label,.sidebar-bottom{display:none}.nav-list{display:flex;flex-wrap:wrap}.nav-link{padding:9px;font-size:11px}.dashboard-main{padding:17px 13px}.topbar{align-items:flex-start;flex-direction:column}.topbar-actions{width:100%}.search-pill{flex:1;min-width:0}.welcome-banner{padding:19px;align-items:flex-start;flex-direction:column}.payment-banner{align-items:flex-start;flex-wrap:wrap}.payment-banner .primary-button{margin-left:58px}}
 @media(max-width:440px){.stats-grid{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column}.search-pill{display:none}.welcome-banner h2{font-size:19px}.panel{padding:15px}.role-badge{font-size:9px}.chart-bars{gap:5px}}
+
+.logout-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #dedede;
+    border-radius: 4px;
+    background: #fff;
+    color: #444;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #f3f3f3;
+}
+
+
+/* Dashboard logout button */
+
+.logout-form {
+    width: 100%;
+    margin: 8px 0;
+}
+
+.logout-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 15px;
+    border: 1px solid #e0e3df;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #515a52;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.logout-btn:hover {
+    background: #f7eeeb;
+    border-color: #e5c9c2;
+    color: #a3483c;
+}

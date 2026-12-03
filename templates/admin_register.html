@@ -1,365 +1,199 @@
+
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Registration | BillFlow</title>
+    <title>Admin Registration | Advance Billing System</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #eef3f9;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 25px;
-        }
-
-        .registration-container {
-            width: 100%;
-            max-width: 550px;
-            background: white;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.10);
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 28px;
-        }
-
-        .header h2 {
-            color: #174a82;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            color: #777;
-            font-size: 14px;
-        }
-
-        .form-group {
-            margin-bottom: 17px;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 7px;
-            color: #333;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            outline: none;
-            font-size: 14px;
-        }
-
-        input:focus {
-            border-color: #1769aa;
-            box-shadow: 0 0 4px rgba(23,105,170,0.25);
-        }
-
-        .name-row {
-            display: flex;
-            gap: 15px;
-        }
-
-        .name-row .form-group {
-            flex: 1;
-        }
-
-        .register-btn {
-            width: 100%;
-            padding: 13px;
-            background: #1769aa;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-
-        .register-btn:hover {
-            background: #104d82;
-        }
-
-        .register-btn:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-
-        .message {
-            padding: 12px;
-            margin-bottom: 18px;
-            border-radius: 6px;
-            display: none;
-            font-size: 14px;
-        }
-
-        .success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 22px;
-            font-size: 13px;
-            color: #777;
-        }
-
-        @media(max-width: 500px) {
-            .registration-container {
-                padding: 23px;
-            }
-
-            .name-row {
-                display: block;
-            }
-        }
-    </style>
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
 </head>
 
-<body class="app-page">
-{% include "includes/app_nav.html" %}
-<div class="app-content">
-<div class="registration-container">
+<body>
 
-    <div class="header">
-        <h2>Admin Registration</h2>
-        <p>Advanced Billing System with QR</p>
-        <p>Create a new admin account</p>
-    </div>
+<div class="register-page">
 
-    <div id="messageBox" class="message"></div>
+    <main class="register-card">
 
-    <form id="adminRegisterForm">
+        <!-- Brand -->
+        <a class="register-brand" href="{% url 'home' %}">
+            <div class="register-logo">QR</div>
+            <span class="register-brand-name">Advance Billing</span>
+        </a>
 
-        {% csrf_token %}
+        <!-- Heading -->
+        <p class="register-subtitle">Management Portal</p>
 
-        <div class="form-group">
-            <label for="username">Username</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                placeholder="Enter username"
-                required
-            >
+        <h1 class="register-title">Admin Registration</h1>
+
+        <p class="register-description">
+            Create an administrator account for billing management.
+        </p>
+
+        <!-- API Response Message -->
+        <div id="registerMessage"
+             class="register-message"
+             style="display: none;"
+             role="alert">
         </div>
 
-        <div class="form-group">
-            <label for="email">Email Address</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter email address"
-                required
-            >
-        </div>
+        <!-- Registration Form -->
+        <form method="POST"
+              action="{% url 'admin_register_api' %}"
+              class="register-form">
 
-        <div class="name-row">
+            {% csrf_token %}
 
-            <div class="form-group">
+            <!-- Username -->
+            <div class="register-group">
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    required
+                    minlength="3"
+                    maxlength="150"
+                >
+            </div>
+
+            <!-- Email -->
+            <div class="register-group">
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter email address"
+                    autocomplete="email"
+                    required
+                    maxlength="254"
+                >
+            </div>
+
+            <!-- First Name -->
+            <div class="register-group">
                 <label for="first_name">First Name</label>
+
                 <input
                     type="text"
                     id="first_name"
                     name="first_name"
-                    placeholder="First name"
+                    placeholder="Enter first name"
+                    autocomplete="given-name"
                     required
                 >
             </div>
 
-            <div class="form-group">
+            <!-- Last Name -->
+            <div class="register-group">
                 <label for="last_name">Last Name</label>
+
                 <input
                     type="text"
                     id="last_name"
                     name="last_name"
-                    placeholder="Last name"
+                    placeholder="Enter last name"
+                    autocomplete="family-name"
                     required
                 >
             </div>
 
+            <!-- Password -->
+            <div class="register-group">
+
+                <label for="password">Password</label>
+
+                <div class="input-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a strong password"
+                        autocomplete="new-password"
+                        required
+                        minlength="8"
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="password">
+                        Show
+                    </button>
+                </div>
+
+                <p class="field-hint">
+                    Use at least 8 characters for your password.
+                </p>
+
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="register-group">
+
+                <label for="confirm_password">Confirm Password</label>
+
+                <div class="input-wrapper">
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Confirm your password"
+                        autocomplete="new-password"
+                        required
+                        minlength="8"
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="confirm_password">
+                        Show
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="register-submit">
+                Register Admin
+            </button>
+
+        </form>
+
+        <!-- Login Link -->
+        <div class="register-links">
+            Already have an account?
+            <a href="{% url 'admin_login' %}">
+                Admin Login
+            </a>
         </div>
 
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter password"
-                minlength="8"
-                required
-            >
+        <!-- Home Link -->
+        <div class="register-links">
+            <a href="{% url 'home' %}">
+                ← Back to Home
+            </a>
         </div>
 
-        <div class="form-group">
-            <label for="confirm_password">Confirm Password</label>
-            <input
-                type="password"
-                id="confirm_password"
-                name="confirm_password"
-                placeholder="Confirm password"
-                minlength="8"
-                required
-            >
+        <!-- Footer -->
+        <div class="register-footer">
+            Advance Billing System with QR
         </div>
 
-        <button type="submit" class="register-btn" id="registerBtn">
-            Register Admin
-        </button>
-
-    </form>
-
-    <div class="footer">
-        Authorized Admin Registration
-    </div>
+    </main>
 
 </div>
 
-<script>
-    const form = document.getElementById("adminRegisterForm");
-    const messageBox = document.getElementById("messageBox");
-    const registerBtn = document.getElementById("registerBtn");
-
-    function showMessage(message, type) {
-        messageBox.style.display = "block";
-        messageBox.className = "message " + type;
-        messageBox.innerHTML = message;
-    }
-
-    function getCookie(name) {
-        const cookies = document.cookie.split(";");
-
-        for (let cookie of cookies) {
-            cookie = cookie.trim();
-
-            if (cookie.startsWith(name + "=")) {
-                return decodeURIComponent(
-                    cookie.substring(name.length + 1)
-                );
-            }
-        }
-
-        return "";
-    }
-
-    form.addEventListener("submit", async function(event) {
-
-        event.preventDefault();
-
-        const password = document.getElementById("password").value;
-        const confirmPassword =
-            document.getElementById("confirm_password").value;
-
-        if (password !== confirmPassword) {
-            showMessage("Passwords do not match.", "error");
-            return;
-        }
-
-        const formData = {
-            username: document.getElementById("username").value.trim(),
-            email: document.getElementById("email").value.trim(),
-            first_name: document.getElementById("first_name").value.trim(),
-            last_name: document.getElementById("last_name").value.trim(),
-            password: password
-        };
-
-        registerBtn.disabled = true;
-        registerBtn.innerText = "Registering...";
-
-        try {
-
-            const response = await fetch(
-                "{% url 'admin_register_api' %}",
-                {
-                    method: "POST",
-
-                    credentials: "same-origin",
-
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRFToken": getCookie("csrftoken")
-                    },
-
-                    body: JSON.stringify(formData)
-                }
-            );
-
-            const data = await response.json();
-
-            if (response.ok) {
-
-                showMessage(
-                    "Admin registered successfully! Username: " +
-                    data.username,
-                    "success"
-                );
-
-                form.reset();
-
-            } else {
-
-                const errors = Object.entries(data)
-                    .map(([field, messages]) => {
-                        const message = Array.isArray(messages)
-                            ? messages.join(", ")
-                            : messages;
-
-                        return field + ": " + message;
-                    })
-                    .join("<br>");
-
-                showMessage(
-                    errors || "Registration failed. Please try again.",
-                    "error"
-                );
-            }
-
-        } catch (error) {
-
-            showMessage(
-                "Unable to connect to the server. Please try again.",
-                "error"
-            );
-
-        } finally {
-
-            registerBtn.disabled = false;
-            registerBtn.innerText = "Register Admin";
-
-        }
-
-    });
-</script>
-
-</div>
+<script src="{% static 'js/login.js' %}?v=2"></script>
 
 </body>
 </html>

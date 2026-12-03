@@ -241,45 +241,49 @@ class ProductUpdateForm(forms.ModelForm):
 from django import forms
 from django.forms import inlineformset_factory
 
-from .models import Customer, Product, Invoice, InvoiceItem
+from .models import Invoice, InvoiceItem, Customer, Product
 
 
 class InvoiceForm(forms.ModelForm):
-
-    customer = forms.ModelChoiceField(
-        queryset=Customer.objects.all(),
-        empty_label="Select Customer",
-        widget=forms.Select(attrs={
-            "class": "form-control"
-        })
-    )
-
     class Meta:
         model = Invoice
         fields = ["customer"]
 
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
+        super().__init__(*args, **kwargs)
+
+        if user and user.is_staff:
+            self.fields["customer"].queryset = Customer.objects.all()
+
+        elif user and user.is_authenticated:
+            self.fields["customer"].queryset = Customer.objects.filter(
+                distributor=user
+            )
+
+        else:
+            self.fields["customer"].queryset = Customer.objects.none()
+
 
 class InvoiceItemForm(forms.ModelForm):
-
-    product = forms.ModelChoiceField(
-        queryset=Product.objects.all(),
-        empty_label="Select Product",
-        widget=forms.Select(attrs={
-            "class": "form-control"
-        })
-    )
-
     class Meta:
         model = InvoiceItem
         fields = ["product", "quantity"]
 
-        widgets = {
-            "quantity": forms.NumberInput(attrs={
-                "class": "form-control",
-                "min": "1",
-                "placeholder": "Enter quantity"
-            })
-        }
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user", None)
+        super().__init__(*args, **kwargs)
+
+        if user and user.is_staff:
+            self.fields["product"].queryset = Product.objects.all()
+
+        elif user and user.is_authenticated:
+            self.fields["product"].queryset = Product.objects.filter(
+                distributor=user
+            )
+
+        else:
+            self.fields["product"].queryset = Product.objects.none()
 
 
 InvoiceItemFormSet = inlineformset_factory(
@@ -289,7 +293,6 @@ InvoiceItemFormSet = inlineformset_factory(
     extra=1,
     can_delete=True
 )
-
 
 from django import forms
 from django.core.exceptions import ValidationError

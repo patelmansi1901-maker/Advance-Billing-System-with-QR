@@ -461,3 +461,122 @@ h1 {
         box-shadow: none;
     }
 }
+
+
+/* Invoice search */
+.invoice-search-area {
+    margin: 20px 0;
+}
+
+.invoice-search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 580px;
+}
+
+.invoice-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 13px;
+    border: 1px solid #d5d9df;
+    border-radius: 5px;
+    font-size: 14px;
+    background: #fff;
+    outline: none;
+}
+
+.invoice-search-input:focus {
+    border-color: #64748b;
+}
+
+.search-btn,
+.clear-search-btn {
+    height: 40px;
+    padding: 0 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.search-btn {
+    border: 1px solid #34495e;
+    background: #34495e;
+    color: #fff;
+}
+
+.search-btn:hover {
+    background: #263746;
+}
+
+.clear-search-btn {
+    border: 1px solid #d5d9df;
+    color: #444;
+    background: #fff;
+}
+
+/* Pagination */
+.invoice-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 22px;
+    padding: 15px 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.pagination-info {
+    color: #666;
+    font-size: 13px;
+}
+
+.pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-btn {
+    padding: 8px 13px;
+    border: 1px solid #d5d9df;
+    border-radius: 4px;
+    color: #34495e;
+    text-decoration: none;
+    font-size: 13px;
+    background: #fff;
+}
+
+.page-btn:hover:not(.disabled) {
+    background: #f1f3f5;
+}
+
+.page-btn.disabled {
+    color: #aaa;
+    cursor: not-allowed;
+}
+
+.current-page {
+    font-size: 13px;
+    color: #555;
+}
+
+@media (max-width: 600px) {
+    .invoice-search-form {
+        flex-wrap: wrap;
+    }
+
+    .invoice-search-input {
+        flex-basis: 100%;
+    }
+
+    .invoice-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

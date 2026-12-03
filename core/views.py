@@ -47,6 +47,8 @@ from django.template.loader import get_template
 from xhtml2pdf import pisa
 from .models import Invoice
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import login as auth_login
+from django.contrib.auth import logout as auth_logout
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
@@ -58,12 +60,14 @@ from django.contrib.auth.decorators import user_passes_test
 from django.core.paginator import Paginator
 from django.db.models.deletion import ProtectedError
 from django.db.models import Q
+from django.db.models import Q, Count
 from django.db.models import Count
 from .models import Customer
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import request
+from .decorators import admin_required, distributor_required
 from django.shortcuts import render
 from .models import Product
 from .forms import ProductForm, ProductUpdateForm
@@ -81,11 +85,13 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from functools import wraps
 from .models import DistributorProfile
 from django.contrib.auth.models import Group
 from .models import Customer
 from django.db.models import Max
 from .models import Invoice, InvoiceItem, Customer, Product
+from .models import Customer, Product, Invoice
 from decimal import Decimal, InvalidOperation
 from .models import PasswordResetOTP
 from django.contrib.auth.decorators import login_required
@@ -331,93 +337,52 @@ def forgot_password(request):
 
 # ---------------- ADMIN LOGIN ----------------
 
-@never_cache
+
 def admin_login(request):
 
-    if request.user.is_authenticated:
-
-        if request.user.is_staff:
-            return redirect('admin_dashboard')
-
-        return redirect('distributor_dashboard')
+    if request.user.is_authenticated and request.user.is_staff:
+        return redirect('admin_dashboard')
 
     if request.method == 'POST':
 
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
 
-        if not username or not password:
-            messages.error(
-                request,
-                'Please enter username and password.'
-            )
-            return render(request, 'admin_login.html')
-
         user = authenticate(
             request,
             username=username,
             password=password
         )
 
-        if user is not None and user.is_active and user.is_staff:
+        if user is not None and user.is_staff:
+            auth_login(request, user)
+            request.session.set_expiry(0)
 
-            login(request, user)
-
-            messages.success(
-                request,
-                'Admin login successful!'
-            )
-
+            messages.success(request, "Admin login successful!")
             return redirect('admin_dashboard')
 
         messages.error(
             request,
-            'Invalid admin username or password.'
+            "Invalid admin username or password."
         )
 
     return render(request, 'admin_login.html')
 
 # ---------------- DISTRIBUTOR LOGIN ----------------
 
-@never_cache
+
 def distributor_login(request):
 
     if request.user.is_authenticated:
-
-        if request.user.is_staff:
-            return redirect('admin_dashboard')
-
-        if request.user.groups.filter(
+        if not request.user.is_staff and request.user.groups.filter(
             name='Distributor'
         ).exists():
             return redirect('distributor_dashboard')
 
-        messages.error(request, 'You are not authorized.')
-        logout(request)
-
     if request.method == 'POST':
 
-        login_input = request.POST.get('username', '').strip()
+        username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
-
-        User = get_user_model()
-
-# Allow login using either username or registered email
-        matched_user = User.objects.filter(
-        email__iexact=login_input
-        ).first()
-
-        if matched_user:
-            username = matched_user.username
-        else:
-            username = login_input
-
-        if not username or not password:
-            messages.error(
-                request,
-                'Please enter username and password.'
-            )
-            return render(request, 'distributor_login.html')
 
         user = authenticate(
             request,
@@ -425,32 +390,34 @@ def distributor_login(request):
             password=password
         )
 
-        if user is not None and user.is_active:
+        if user is not None:
 
-            is_distributor = user.groups.filter(
-                name='Distributor'
-            ).exists()
+            is_distributor = (
+                not user.is_staff and
+                user.groups.filter(name='Distributor').exists()
+            )
 
-            if is_distributor and not user.is_staff:
-
-                login(request, user)
+            if is_distributor:
+                auth_login(request, user)
+                request.session.set_expiry(0)
 
                 messages.success(
                     request,
-                    'Distributor login successful!'
+                    "Distributor login successful!"
                 )
 
                 return redirect('distributor_dashboard')
 
         messages.error(
             request,
-            'Invalid distributor username or password.'
+            "Invalid distributor username or password."
         )
 
     return render(request, 'distributor_login.html')
 
 
 @login_required(login_url="distributor_login")
+@distributor_required
 def distributor_profile(request):
     # Only distributors can access this page
     if not request.user.groups.filter(name="Distributor").exists():
@@ -526,7 +493,9 @@ def distributor_dashboard(request):
 
     context = {
         "my_customers": my_customers.count(),
-        "total_products": Product.objects.count(),
+        "total_products": Product.objects.filter(
+         distributor=request.user
+        ).count(),
         "my_invoices": my_invoices.count(),
         "my_sales": (
             my_invoices.aggregate(total=Sum("grand_total"))["total"]
@@ -877,36 +846,22 @@ def customer_add(request):
     )
 
 
-@login_required(login_url="distributor_login")
+@login_required
 def customer_list(request):
-    # Get the search text from the URL
-    search_query = request.GET.get("q", "").strip()
+    if request.user.is_staff:
+        customers = Customer.objects.all()
 
-    # Admin sees every customer; a distributor sees only their own.
-    customers = Customer.objects.all()
+    elif request.user.groups.filter(name="Distributor").exists():
+        customers = Customer.objects.filter(distributor=request.user)
 
-    if not request.user.is_staff:
-        customers = customers.filter(distributor=request.user)
+    else:
+        raise PermissionDenied
 
-    # Filter customers if a search term is entered
-    if search_query:
-        customers = customers.filter(
-            Q(name__icontains=search_query)
-            | Q(email__icontains=search_query)
-            | Q(phone__icontains=search_query)
-            | Q(gst_number__icontains=search_query)
-        )
-
-    # Count the customers displayed after searching
-    total_customers = customers.count()
-
-    context = {
-        "customers": customers,
-        "search_query": search_query,
-        "total_customers": total_customers,
-    }
-
-    return render(request, "customer_list.html", context)
+    return render(
+        request,
+        "customer_list.html",
+        {"customers": customers}
+    )
 
 
 @login_required
@@ -1024,84 +979,56 @@ def can_manage_products(user):
 
 
 
-@user_passes_test(
-    can_manage_products,
-    login_url="/distributor-login/"
-)
+@login_required
+@user_passes_test(can_manage_products, login_url="/distributor-login/")
 def add_product(request):
-
     if request.method == "POST":
         form = ProductForm(request.POST)
 
         if form.is_valid():
-            product = form.save()
+            product = form.save(commit=False)
 
-            messages.success(
-                request,
-                f"Product '{product.name}' added successfully!"
-            )
+            if not request.user.is_staff:
+                product.distributor = request.user
 
+            product.save()
+            messages.success(request, "Product added successfully.")
             return redirect("product_list")
-
-        messages.error(
-            request,
-            "Please correct the errors shown below."
-        )
 
     else:
         form = ProductForm()
 
-    return render(
-        request,
-        "product_form.html",
-        {"form": form}
-    )
+    return render(request, "product_add.html", {"form": form})
 
 
-
-@user_passes_test(
-    can_manage_products,
-    login_url="/distributor-login/"
-)
+@login_required
+@user_passes_test(can_manage_products, login_url="/distributor-login/")
 def product_list(request):
+    if request.user.is_staff:
+        products = Product.objects.all()
+    else:
+        products = Product.objects.filter(distributor=request.user)
 
-    search_query = request.GET.get("q", "").strip()
+    search = request.GET.get("search", "").strip()
 
-    products = Product.objects.select_related(
-        "category"
-    ).all()
-
-    if search_query:
+    if search:
         products = products.filter(
-            Q(name__icontains=search_query)
-            | Q(product_code__icontains=search_query)
-            | Q(barcode__icontains=search_query)
-            | Q(category__name__icontains=search_query)
+            Q(name__icontains=search) |
+            Q(product_code__icontains=search)
         )
 
     paginator = Paginator(products.order_by("-id"), 10)
-
-    page_obj = paginator.get_page(
-        request.GET.get("page")
-    )
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
 
     context = {
-    "page_obj": page_obj,
-    "products": page_obj.object_list,
-    "search_query": search_query,
-
-    # Product statistics
-    "total_products": products.count(),
-    "available_products": products.filter(stock__gt=0).count(),
-    "out_of_stock": products.filter(stock=0).count(),
+        "products": page_obj,
+        "page_obj": page_obj,
+        "search": search,
+        "total_products": products.count(),
     }
 
-    return render(
-        request,
-        "product_list.html",
-        context
-    )
-
+    return render(request, "product_list.html", context)
 
 
 from django.shortcuts import render, get_object_or_404, redirect
@@ -1111,86 +1038,54 @@ from .forms import ProductUpdateForm
 
 
 
-@user_passes_test(
-    can_manage_products,
-    login_url="/distributor-login/"
-)
+@login_required
+@user_passes_test(can_manage_products, login_url="/distributor-login/")
 def update_product(request, product_id):
-
-    product = get_object_or_404(
-        Product,
-        pk=product_id
-    )
+    if request.user.is_staff:
+        product = get_object_or_404(Product, id=product_id)
+    else:
+        product = get_object_or_404(
+            Product,
+            id=product_id,
+            distributor=request.user
+        )
 
     if request.method == "POST":
-
-        form = ProductUpdateForm(
-            request.POST,
-            instance=product
-        )
+        form = ProductUpdateForm(request.POST, instance=product)
 
         if form.is_valid():
-
             form.save()
-
-            messages.success(
-                request,
-                f"Product '{product.name}' updated successfully!"
-            )
-
+            messages.success(request, "Product updated successfully.")
             return redirect("product_list")
 
-        messages.error(
-            request,
-            "Please correct the errors in the form."
-        )
-
     else:
-        form = ProductUpdateForm(
-            instance=product
-        )
+        form = ProductUpdateForm(instance=product)
 
     return render(
         request,
-        "update_product.html",
-        {
-            "form": form,
-            "product": product,
-        }
+        "product_add.html",
+        {"form": form, "product": product}
     )
 
 
-
-@user_passes_test(
-    can_manage_products,
-    login_url="/distributor-login/"
-)
-@require_POST
+@login_required
+@user_passes_test(can_manage_products, login_url="/distributor-login/")
 def delete_product(request, product_id):
+    if request.user.is_staff:
+        product = get_object_or_404(Product, id=product_id)
+    else:
+        product = get_object_or_404(
+            Product,
+            id=product_id,
+            distributor=request.user
+        )
 
-    product = get_object_or_404(
-        Product,
-        pk=product_id
-    )
-
-    product_name = product.name
-
-    try:
+    if request.method == "POST":
         product.delete()
-
-        messages.success(
-            request,
-            f"Product '{product_name}' deleted successfully!"
-        )
-
-    except ProtectedError:
-
-        messages.error(
-            request,
-            f"Cannot delete '{product_name}' because it is used in existing invoices."
-        )
+        messages.success(request, "Product deleted successfully.")
 
     return redirect("product_list")
+
 
 @login_required
 def invoice_add(request):
@@ -1486,67 +1381,52 @@ def invoice_create(request):
     )
 
 
+
 @login_required
 def invoice_list(request):
 
-    if request.user.is_staff:
-        invoices = Invoice.objects.select_related(
-            "customer", "distributor"
-        ).order_by("-id")
-    else:
-        invoices = Invoice.objects.filter(
-            distributor=request.user
-        ).select_related(
-            "customer", "distributor"
-        ).order_by("-id")
+    # Get search text from the search box
+    search_query = request.GET.get('q', '').strip()
 
-    return render(request, "invoice_list.html", {
-        "invoices": invoices
-    })
-
-def build_invoice_qr_data(invoice):
-
-    import qrcode
-    import base64
-    from io import BytesIO
-
-    invoice_number = invoice.invoice_number
-    customer_name = invoice.customer.name
-    total_amount = invoice.grand_total
-    invoice_date = invoice.invoice_date
-
-    qr_content = (
-        f"Advance Billing System with QR\n"
-        f"Invoice ID: {invoice.id}\n"
-        f"Invoice Number: {invoice_number}\n"
-        f"Customer: {customer_name}\n"
-        f"Total Amount: Rs. {total_amount}\n"
-        f"Invoice Date: {invoice_date}"
+    # Get invoices with related customer and distributor data
+    invoices = (
+        Invoice.objects
+        .select_related('customer', 'distributor')
+        .prefetch_related('items__product')
+        .annotate(product_count=Count('items', distinct=True))
+        .order_by('-invoice_date', '-id')
     )
 
-    qr = qrcode.QRCode(
-        version=None,
-        box_size=8,
-        border=4
-    )
+    # Distributors can only see their own invoices
+    if not request.user.is_staff:
+        invoices = invoices.filter(distributor=request.user)
 
-    qr.add_data(qr_content)
-    qr.make(fit=True)
+    # Search by customer name or invoice number
+    if search_query:
+        search_filter = (
+            Q(customer__name__icontains=search_query) |
+            Q(invoice_number__icontains=search_query)
+        )
 
-    image = qr.make_image(
-        fill_color="black",
-        back_color="white"
-    )
+        # Also support searching by numeric database invoice ID
+        if search_query.isdigit():
+            search_filter |= Q(id=int(search_query))
 
-    buffer = BytesIO()
-    image.save(buffer, format="PNG")
+        invoices = invoices.filter(search_filter)
 
-    encoded_image = base64.b64encode(
-        buffer.getvalue()
-    ).decode("utf-8")
+    # Pagination: 10 invoices per page
+    paginator = Paginator(invoices, 10)
 
-    return "data:image/png;base64," + encoded_image
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
+    context = {
+        'invoices': page_obj,
+        'page_obj': page_obj,
+        'search_query': search_query,
+    }
+
+    return render(request, 'invoice_list.html', context)
 
 
 @login_required
@@ -1562,8 +1442,12 @@ def invoice_pdf(request, invoice_id):
         id=invoice_id
     )
 
+    if not request.user.is_staff:
+        if invoice.distributor_id != request.user.id:
+            raise PermissionDenied
+
     # Generate QR code using the helper function
-    qr_code_data = build_invoice_qr_data(invoice)
+    qr_code_data = build_invoice_qr_data(invoice) # type: ignore
 
     items = invoice.items.all()
 
@@ -1661,19 +1545,37 @@ def link_callback(uri, rel):
 
 @login_required
 def invoice_list(request):
+    if request.user.is_staff:
+        invoices = Invoice.objects.select_related(
+            "customer", "distributor"
+        ).all()
 
-    # Get all invoices from the database
-    invoices = Invoice.objects.select_related(
-        'customer',
-        'distributor'
-    ).order_by('-id')
+    elif request.user.groups.filter(name="Distributor").exists():
+        invoices = Invoice.objects.select_related(
+            "customer", "distributor"
+        ).filter(distributor=request.user)
+
+    else:
+        raise PermissionDenied
+
+    search = request.GET.get("search", "").strip()
+
+    if search:
+        invoices = invoices.filter(
+            Q(invoice_number__icontains=search) |
+            Q(customer__name__icontains=search)
+        )
+
+    paginator = Paginator(invoices.order_by("-id"), 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     context = {
-        'invoices': invoices,
-        'total_invoices': invoices.count(),
+        "invoices": page_obj,
+        "page_obj": page_obj,
+        "search": search,
     }
 
-    return render(request, 'invoice_list.html', context)
+    return render(request, "invoice_list.html", context)
 
 @login_required
 def invoice_qr_preview(request, invoice_id):
@@ -1820,9 +1722,25 @@ def is_admin_user(user):
 # Admin Registration Frontend Page
 @login_required(login_url='admin_login')
 @user_passes_test(is_admin_user, login_url='admin_login')
-def admin_register_page(request):
+def admin_dashboard(request):
 
-    return render(request, 'admin_register.html')
+    total_customers = Customer.objects.count()
+
+    total_products = Product.objects.count()
+
+    total_invoices = Invoice.objects.count()
+
+    context = {
+        'total_customers': total_customers,
+        'total_products': total_products,
+        'total_invoices': total_invoices,
+    }
+
+    return render(
+        request,
+        'admin_dashboard.html',
+        context
+    )
 
 
 def admin_forgot_password(request):
@@ -2802,10 +2720,15 @@ def invoice_details(request, invoice_id):
 
 # ---------------- LOGOUT ----------------
 
+
+@login_required
 @require_POST
 def logout_view(request):
-    logout(request)
-    messages.success(request, 'You have been logged out successfully.')
+
+    auth_logout(request)
+
+    messages.success(request, "You have been logged out successfully.")
+
     return redirect('home')
 
 

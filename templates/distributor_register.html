@@ -1,99 +1,126 @@
+
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Distributor Registration | BillFlow</title>
 
-    <link rel="stylesheet" href="{% static 'css/login.css' %}?v=2">
+    <title>Distributor Registration | Advance Billing System</title>
+
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
 </head>
 
 <body>
 
-<div class="login-wrapper">
+<div class="register-page">
 
-    <main class="login-card register-card">
+    <main class="register-card">
 
-        <a class="brand" href="{% url 'home' %}">
-            <div class="brand-logo">QR</div>
-            <div class="brand-name">BillFlow</div>
+        <!-- Brand -->
+        <a class="register-brand" href="{% url 'home' %}">
+            <div class="register-logo">QR</div>
+            <span class="register-brand-name">Advance Billing</span>
         </a>
 
-        <div class="portal-label">Distributor Account</div>
+        <!-- Heading -->
+        <p class="register-subtitle">Partner Portal</p>
 
-        <h1 class="login-title">Create Your Account</h1>
+        <h1 class="register-title">Create Your Account</h1>
 
-        <p class="login-subtitle">
+        <p class="register-description">
             Register to manage your customers, products and invoices.
         </p>
 
+        <!-- Django Messages -->
         {% if messages %}
             {% for message in messages %}
-                <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}" role="alert">
+                <div class="register-message {{ message.tags }}" role="alert">
                     {{ message }}
                 </div>
             {% endfor %}
         {% endif %}
 
         {% if errors.general %}
-            <div class="alert alert-error" role="alert">{{ errors.general }}</div>
+            <div class="register-message error" role="alert">
+                {{ errors.general }}
+            </div>
         {% endif %}
 
-        <form method="post"
+        <!-- Registration Form -->
+        <form method="POST"
               action="{% url 'distributor_register' %}"
+              class="register-form"
               data-live-validate>
+
             {% csrf_token %}
 
-            <!-- Full name -->
-            <div class="form-group">
+            <!-- Full Name -->
+            <div class="register-group">
                 <label for="name">Full Name</label>
+
                 <input
                     type="text"
                     id="name"
                     name="name"
-                    class="form-control{% if errors.name %} is-invalid{% endif %}"
+                    class="{% if errors.name %}is-invalid{% endif %}"
                     value="{{ values.name|default:'' }}"
-                    placeholder="e.g. Mansi Patel"
+                    placeholder="Enter your full name"
                     required
                     minlength="3"
                     maxlength="100"
                     autocomplete="name"
                     data-validate="full-name"
                 >
-                <p class="field-hint">First and last name, letters only.</p>
-                <p class="field-error" id="name-error">{{ errors.name|default:'' }}</p>
+
+                <p class="field-hint">
+                    First and last name, letters only.
+                </p>
+
+                <p class="field-error" id="name-error">
+                    {{ errors.name|default:'' }}
+                </p>
             </div>
 
             <!-- Email -->
-            <div class="form-group">
+            <div class="register-group">
                 <label for="email">Email Address</label>
+
                 <input
                     type="email"
                     id="email"
                     name="email"
-                    class="form-control{% if errors.email %} is-invalid{% endif %}"
+                    class="{% if errors.email %}is-invalid{% endif %}"
                     value="{{ values.email|default:'' }}"
-                    placeholder="you@example.com"
+                    placeholder="Enter your email address"
                     required
                     maxlength="254"
                     autocomplete="email"
                     data-validate="email"
                 >
-                <p class="field-hint">You will use this email to log in.</p>
-                <p class="field-error" id="email-error">{{ errors.email|default:'' }}</p>
+
+                <p class="field-hint">
+                    You will use this email to log in.
+                </p>
+
+                <p class="field-error" id="email-error">
+                    {{ errors.email|default:'' }}
+                </p>
             </div>
 
-            <!-- Mobile number -->
-            <div class="form-group">
+            <!-- Mobile Number -->
+            <div class="register-group">
                 <label for="phone">Mobile Number</label>
+
                 <div class="input-prefix">
-                    <span class="prefix" aria-hidden="true">+91</span>
+                    <span class="prefix">+91</span>
+
                     <input
                         type="tel"
                         id="phone"
                         name="phone"
-                        class="form-control{% if errors.phone %} is-invalid{% endif %}"
+                        class="{% if errors.phone %}is-invalid{% endif %}"
                         value="{{ values.phone|default:'' }}"
                         placeholder="10-digit mobile number"
                         required
@@ -106,19 +133,26 @@
                         data-validate="mobile"
                     >
                 </div>
-                <p class="field-hint">10 digits, starting with 6, 7, 8 or 9.</p>
-                <p class="field-error" id="phone-error">{{ errors.phone|default:'' }}</p>
+
+                <p class="field-hint">
+                    Enter 10 digits starting with 6, 7, 8 or 9.
+                </p>
+
+                <p class="field-error" id="phone-error">
+                    {{ errors.phone|default:'' }}
+                </p>
             </div>
 
             <!-- Password -->
-            <div class="form-group">
+            <div class="register-group">
                 <label for="password">Password</label>
+
                 <div class="input-wrapper">
                     <input
                         type="password"
                         id="password"
                         name="password"
-                        class="form-control{% if errors.password %} is-invalid{% endif %}"
+                        class="{% if errors.password %}is-invalid{% endif %}"
                         placeholder="Create a strong password"
                         required
                         minlength="8"
@@ -126,37 +160,72 @@
                         autocomplete="new-password"
                         data-validate="password"
                     >
-                    <button type="button" class="toggle-password" data-target="password"
-                            aria-label="Show password">Show</button>
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="password"
+                        aria-label="Show password">
+                        Show
+                    </button>
                 </div>
 
+                <!-- Password Strength -->
                 <div class="strength" aria-hidden="true">
                     <div class="strength-track">
-                        <span class="strength-bar" data-strength-bar="password"></span>
+                        <span
+                            class="strength-bar"
+                            data-strength-bar="password">
+                        </span>
                     </div>
-                    <span class="strength-label" data-strength-label="password"></span>
+
+                    <span
+                        class="strength-label"
+                        data-strength-label="password">
+                    </span>
                 </div>
 
-                <ul class="password-rules" data-password-rules="password">
-                    <li data-rule="length">At least 8 characters</li>
-                    <li data-rule="upper">One uppercase letter (A–Z)</li>
-                    <li data-rule="lower">One lowercase letter (a–z)</li>
-                    <li data-rule="number">One number (0–9)</li>
-                    <li data-rule="special">One special character (!@#$…)</li>
+                <!-- Password Rules -->
+                <ul class="password-rules"
+                    data-password-rules="password">
+
+                    <li data-rule="length">
+                        At least 8 characters
+                    </li>
+
+                    <li data-rule="upper">
+                        One uppercase letter (A–Z)
+                    </li>
+
+                    <li data-rule="lower">
+                        One lowercase letter (a–z)
+                    </li>
+
+                    <li data-rule="number">
+                        One number (0–9)
+                    </li>
+
+                    <li data-rule="special">
+                        One special character (!@#$…)
+                    </li>
+
                 </ul>
 
-                <p class="field-error" id="password-error">{{ errors.password|default:'' }}</p>
+                <p class="field-error" id="password-error">
+                    {{ errors.password|default:'' }}
+                </p>
             </div>
 
-            <!-- Confirm password -->
-            <div class="form-group">
+            <!-- Confirm Password -->
+            <div class="register-group">
                 <label for="confirm_password">Confirm Password</label>
+
                 <div class="input-wrapper">
                     <input
                         type="password"
                         id="confirm_password"
                         name="confirm_password"
-                        class="form-control{% if errors.confirm_password %} is-invalid{% endif %}"
+                        class="{% if errors.confirm_password %}is-invalid{% endif %}"
                         placeholder="Enter the same password again"
                         required
                         maxlength="64"
@@ -164,37 +233,55 @@
                         data-validate="confirm-password"
                         data-match="password"
                     >
-                    <button type="button" class="toggle-password" data-target="confirm_password"
-                            aria-label="Show password">Show</button>
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="confirm_password"
+                        aria-label="Show password">
+                        Show
+                    </button>
                 </div>
-                <p class="field-error" id="confirm_password-error">{{ errors.confirm_password|default:'' }}</p>
+
+                <p class="field-error" id="confirm_password-error">
+                    {{ errors.confirm_password|default:'' }}
+                </p>
             </div>
 
-            <button type="submit" class="login-button">
-                Create Account →
+            <!-- Submit -->
+            <button type="submit" class="register-submit">
+                Create Account
             </button>
+
         </form>
 
-        <div class="login-links">
-            <p>
-                Already registered?
-                <a href="{% url 'distributor_login' %}">Distributor Login</a>
-            </p>
-
-            <p>
-                <a href="{% url 'home' %}">← Back to Home</a>
-            </p>
+        <!-- Login Link -->
+        <div class="register-links">
+            Already registered?
+            <a href="{% url 'distributor_login' %}">
+                Distributor Login
+            </a>
         </div>
 
-        <div class="login-footer">
-            Secure billing management · BillFlow
+        <!-- Home Link -->
+        <div class="register-links">
+            <a href="{% url 'home' %}">
+                ← Back to Home
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="register-footer">
+            Advance Billing System with QR
         </div>
 
     </main>
 
 </div>
 
+<!-- Existing JavaScript -->
 <script src="{% static 'js/login.js' %}?v=2"></script>
 <script src="{% static 'js/form_validation.js' %}?v=2"></script>
+
 </body>
 </html>

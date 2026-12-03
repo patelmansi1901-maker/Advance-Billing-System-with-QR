@@ -32,43 +32,36 @@
 
             <a class="nav-link active"
                href="{% url 'distributor_dashboard' %}">
-                <span class="nav-icon">⌂</span>
                 Dashboard
             </a>
 
             <a class="nav-link"
                href="{% url 'customer_list' %}">
-                <span class="nav-icon">♙</span>
                 Customers
             </a>
 
             <a class="nav-link"
                href="{% url 'product_list' %}">
-                <span class="nav-icon">▦</span>
                 Products
             </a>
 
             <a class="nav-link"
                href="{% url 'invoice_list' %}">
-                <span class="nav-icon">▤</span>
                 Invoices
             </a>
 
             <a class="nav-link"
                href="{% url 'invoice_create' %}">
-                <span class="nav-icon">＋</span>
                 New Invoice
             </a>
 
             <a class="nav-link"
                href="{% url 'decode_qr_invoice' %}">
-                <span class="nav-icon">⌗</span>
                 Scan Invoice QR
             </a>
 
             <a class="nav-link"
                href="{% url 'distributor_profile' %}">
-                <span class="nav-icon">◎</span>
                 My Profile
             </a>
 
@@ -96,7 +89,6 @@
             </div>
 
             <div class="sidebar-promo">
-                <span class="promo-icon">⌗</span>
                 <strong>Your Business</strong>
                 <p>Smart billing. Better business.</p>
             </div>
@@ -133,12 +125,15 @@
                     DISTRIBUTOR
                 </span>
 
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button class="logout-button" type="submit">
-                        ↗ Logout
-                    </button>
-                </form>
+                
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+
+    <button type="submit" class="logout-btn">
+        Logout
+    </button>
+</form>
+
 
             </div>
 
@@ -177,7 +172,6 @@
 
             <a class="primary-button"
                href="{% url 'invoice_create' %}">
-                ＋ Create Invoice
             </a>
 
         </section>
@@ -209,7 +203,6 @@
 
                     <div class="stat-top">
                         <span class="stat-label">My Customers</span>
-                        <span class="stat-icon">♙</span>
                     </div>
 
                     <div class="stat-value">
@@ -228,7 +221,6 @@
 
                     <div class="stat-top">
                         <span class="stat-label">Total Products</span>
-                        <span class="stat-icon">▦</span>
                     </div>
 
                     <div class="stat-value">
@@ -247,7 +239,6 @@
 
                     <div class="stat-top">
                         <span class="stat-label">My Invoices</span>
-                        <span class="stat-icon">▤</span>
                     </div>
 
                     <div class="stat-value">
@@ -266,11 +257,10 @@
 
                     <div class="stat-top">
                         <span class="stat-label">My Sales</span>
-                        <span class="stat-icon">₹</span>
                     </div>
 
                     <div class="stat-value">
-                        ₹{{ my_sales|floatformat:2 }}
+                        {{ my_sales|floatformat:2 }}
                     </div>
 
                     <div class="stat-foot">
@@ -300,8 +290,6 @@
                             Your saved records at a glance
                         </p>
                     </div>
-
-                    <span class="panel-icon">▥</span>
 
                 </div>
 
@@ -372,9 +360,6 @@
                             Frequently used options
                         </p>
                     </div>
-
-                    <span class="panel-icon">✧</span>
-
                 </div>
 
 
@@ -384,9 +369,6 @@
                     <!-- CREATE INVOICE -->
                     <a class="quick-action"
                        href="{% url 'invoice_create' %}">
-
-                        <span class="action-icon action-blue">▤</span>
-
                         <span>
                             <strong>Create Invoice</strong>
                             <small>Generate a bill with QR code</small>

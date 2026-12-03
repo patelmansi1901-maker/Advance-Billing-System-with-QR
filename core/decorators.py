@@ -1,9 +1,30 @@
+
 from functools import wraps
-from django.shortcuts import redirect
+
 from django.contrib import messages
+from django.contrib.auth import REDIRECT_FIELD_NAME
+from django.shortcuts import redirect
+
+
+def is_admin(user):
+    """Check whether the logged-in user is an administrator."""
+    return user.is_authenticated and (
+        user.is_staff or user.is_superuser
+    )
+
+
+def is_distributor(user):
+    """Check whether the user belongs to the Distributor group."""
+    return (
+        user.is_authenticated
+        and user.groups.filter(name="Distributor").exists()
+        and not user.is_staff
+        and not user.is_superuser
+    )
 
 
 def admin_required(view_func):
+    """Allow only Admin users to access the view."""
 
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
@@ -11,20 +32,20 @@ def admin_required(view_func):
         if not request.user.is_authenticated:
             return redirect("admin_login")
 
-        if request.user.is_staff:
-            return view_func(request, *args, **kwargs)
-
-        messages.error(request, "Admin access required.")
-
-        if request.user.groups.filter(name="Distributor").exists():
+        if not is_admin(request.user):
+            messages.error(
+                request,
+                "You are not authorized to access the Admin section."
+            )
             return redirect("distributor_dashboard")
 
-        return redirect("home")
+        return view_func(request, *args, **kwargs)
 
     return wrapper
 
 
 def distributor_required(view_func):
+    """Allow only Distributor users to access the view."""
 
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
@@ -32,19 +53,13 @@ def distributor_required(view_func):
         if not request.user.is_authenticated:
             return redirect("distributor_login")
 
-        is_distributor = (
-            request.user.groups.filter(name="Distributor").exists()
-            and not request.user.is_staff
-        )
-
-        if is_distributor:
-            return view_func(request, *args, **kwargs)
-
-        messages.error(request, "Distributor access required.")
-
-        if request.user.is_staff:
+        if not is_distributor(request.user):
+            messages.error(
+                request,
+                "You are not authorized to access the Distributor section."
+            )
             return redirect("admin_dashboard")
 
-        return redirect("home")
+        return view_func(request, *args, **kwargs)
 
     return wrapper

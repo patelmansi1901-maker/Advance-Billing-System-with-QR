@@ -87,6 +87,17 @@ class Category(models.Model):
 
 
 class Product(models.Model):
+    name = models.CharField(max_length=200)
+
+    distributor = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name="created_products",
+        null=True,
+        blank=True
+    )
+
+    # Keep your remaining existing fields below this.
 
     GST_CHOICES = [
         ("0", "0%"),

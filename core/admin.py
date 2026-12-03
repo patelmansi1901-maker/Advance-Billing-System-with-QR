@@ -19,7 +19,8 @@ from .models import (
 class DistributorProfileAdmin(admin.ModelAdmin):
     list_display = ("id", "user", "phone")
     search_fields = ("user__username", "user__email", "phone")
-
+    list_filter = ('user__is_active',)
+    ordering = ('id',)
 
 # ==========================================
 # PASSWORD RESET OTP ADMIN

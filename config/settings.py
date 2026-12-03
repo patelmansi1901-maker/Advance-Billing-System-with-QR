@@ -176,3 +176,17 @@ MAILERS = {
 DEFAULT_FROM_EMAIL = os.environ.get(
     "BILLING_EMAIL_HOST_USER", ""
 )
+
+# Django Session Configuration
+
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+
+# Session expires when browser closes
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# Save session data when modified
+SESSION_SAVE_EVERY_REQUEST = True
+
+# Session cookie security
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'

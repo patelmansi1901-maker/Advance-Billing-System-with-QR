@@ -215,7 +215,32 @@
         <h5>All Invoice Details</h5>
 
         <div class="table-responsive">
+            <!-- Invoice Search -->
+<div class="invoice-search-area">
 
+    <form method="GET" action="{% url 'invoice_list' %}" class="invoice-search-form">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Search by customer name or invoice ID..."
+            class="invoice-search-input"
+        >
+
+        <button type="submit" class="search-btn">
+            Search
+        </button>
+
+        {% if search_query %}
+            <a href="{% url 'invoice_list' %}" class="clear-search-btn">
+                Clear
+            </a>
+        {% endif %}
+
+    </form>
+
+</div>
             <table class="table table-hover align-middle mb-0">
 
                 <thead>
@@ -373,8 +398,51 @@
 
             </table>
 
+<!-- Invoice Pagination -->
+{% if page_obj.paginator.num_pages > 1 %}
+
+<div class="invoice-pagination">
+
+    <div class="pagination-info">
+        Showing {{ page_obj.start_index }} -
+        {{ page_obj.end_index }}
+        of {{ page_obj.paginator.count }} invoices
+    </div>
+
+    <div class="pagination-buttons">
+
+        {% if page_obj.has_previous %}
+            <a href="?q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}"
+               class="page-btn">
+                Previous
+            </a>
+        {% else %}
+            <span class="page-btn disabled">Previous</span>
+        {% endif %}
+
+        <span class="current-page">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}"
+               class="page-btn">
+                Next
+            </a>
+        {% else %}
+            <span class="page-btn disabled">Next</span>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
         </div>
     </div>
+
 
 </div>
 
