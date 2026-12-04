@@ -1,0 +1,29 @@
+<aside class="sidebar">
+    <a class="logo" href="{% url 'distributor_dashboard' %}">
+        <span class="logo-mark">QR</span>
+        <span>Advanced Billing<small>SYSTEM WITH QR</small></span>
+    </a>
+    <p class="sidebar-label">MY WORKSPACE</p>
+    <nav class="nav-list" aria-label="Workspace">
+        <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'distributor_dashboard' %}">Dashboard</a>
+        <a class="nav-link {% if active_page == 'customers' %}active{% endif %}" href="{% url 'customer_list' %}">Customers</a>
+        <a class="nav-link {% if active_page == 'products' %}active{% endif %}" href="{% url 'product_list' %}">Products</a>
+        <a class="nav-link {% if active_page == 'invoices' %}active{% endif %}" href="{% url 'invoice_list' %}">Invoices</a>
+        <a class="nav-link {% if active_page == 'new-invoice' %}active{% endif %}" href="{% url 'invoice_create' %}">New Invoice</a>
+        <a class="nav-link {% if active_page == 'scan-qr' %}active{% endif %}" href="{% url 'decode_qr_invoice' %}">Scan Invoice QR</a>
+        <a class="nav-link {% if active_page == 'profile' %}active{% endif %}" href="{% url 'distributor_profile' %}">My Profile</a>
+    </nav>
+    <div class="sidebar-bottom">
+        <div class="profile-mini">
+            <div class="avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</div>
+            <div>
+                <div class="profile-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+                <div class="profile-role">Distributor account</div>
+            </div>
+        </div>
+        <div class="sidebar-promo">
+            <strong>Your Business</strong>
+            <p>Smart billing. Better business.</p>
+        </div>
+    </div>
+</aside>

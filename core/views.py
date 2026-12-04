@@ -64,13 +64,14 @@ from django.db.models import Q, Count
 from django.db.models import Count
 from .models import Customer
 from django.core.validators import validate_email
+from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import request
 from .decorators import admin_required, distributor_required
 from django.shortcuts import render
 from .models import Product
-from .forms import ProductForm, ProductUpdateForm
+from .forms import ProductForm, ProductUpdateForm, CustomerForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
@@ -100,6 +101,7 @@ from .models import DistributorProfile
 from decimal import Decimal,InvalidOperation
 from .forms import InvoiceForm, InvoiceItemFormSet
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.urls import reverse
 from core.decorators import admin_required, distributor_required
 from .validators import (
     normalize_full_name,
@@ -689,6 +691,7 @@ def distributor_register(request):
                         first_name=first_name,
                         last_name=last_name,
                         password=password,
+                        is_active=False,
                     )
 
                     # Store the phone number
@@ -703,14 +706,43 @@ def distributor_register(request):
                     )
                     user.groups.add(distributor_group)
 
+                    verification_token = signing.dumps(
+                        {"user_id": user.pk, "email": user.email},
+                        salt="core.distributor_email_verification",
+                    )
+                    verification_url = request.build_absolute_uri(
+                        reverse(
+                            "verify_distributor_email",
+                            kwargs={"token": verification_token},
+                        )
+                    )
+                    email_sent = send_mail(
+                        subject="Verify your BillFlow email address",
+                        message=(
+                            f"Hello {first_name},\n\n"
+                            "Please verify your email address to activate your "
+                            "BillFlow distributor account. Open this link within "
+                            "24 hours:\n\n"
+                            f"{verification_url}\n\n"
+                            "If you did not create this account, you can ignore "
+                            "this email."
+                        ),
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=[email],
+                        fail_silently=False,
+                    )
+                    if email_sent != 1:
+                        raise RuntimeError("Email verification message was not sent.")
+
                 messages.success(
                     request,
-                    "Registration successful! Please log in with your email and password."
+                    "Registration started. Check your email and follow the "
+                    "verification link to activate your account."
                 )
                 return redirect("distributor_login")
 
             except Exception:
-                # The transaction rolls back if saving fails.
+                # The transaction rolls back if saving or email delivery fails.
                 errors["general"] = (
                     "Registration could not be completed. "
                     "Please check your details and try again."
@@ -725,124 +757,111 @@ def distributor_register(request):
         },
     )
 
-@distributor_required
-def customer_add(request):
-    errors = {}
-    values = {
-        "name": "",
-        "email": "",
-        "phone": "",
-        "address": "",
-        "city": "",
-        "state": "",
-        "postal_code": "",
-        "gst_number": "",
-    }
 
+def verify_distributor_email(request, token):
+    """Activate a distributor account using its signed email link."""
+    try:
+        payload = signing.loads(
+            token,
+            salt="core.distributor_email_verification",
+            max_age=60 * 60 * 24,
+        )
+        user = get_user_model().objects.get(
+            pk=payload["user_id"],
+            email__iexact=payload["email"],
+            groups__name="Distributor",
+        )
+    except (signing.BadSignature, signing.SignatureExpired, KeyError,
+            TypeError, ValueError, get_user_model().DoesNotExist):
+        messages.error(
+            request,
+            "This verification link is invalid or has expired. You can request a new one below.",
+        )
+        return redirect("resend_distributor_verification")
+
+    if not user.is_active:
+        user.is_active = True
+        user.save(update_fields=["is_active"])
+        messages.success(
+            request,
+            "Email verified. Your account is active; you can now log in.",
+        )
+    else:
+        messages.info(request, "This email address has already been verified.")
+
+    return redirect("distributor_login")
+
+
+def resend_distributor_verification(request):
+    """Resend a verification link without revealing whether an email exists."""
     if request.method == "POST":
-        for field in values:
-            values[field] = request.POST.get(field, "").strip()
+        email = request.POST.get("email", "").strip().lower()
+        user = get_user_model().objects.filter(
+            email__iexact=email,
+            is_active=False,
+            groups__name="Distributor",
+        ).first()
 
-        name = values["name"]
-        email = values["email"].lower()
-        phone = values["phone"]
-        address = values["address"]
-        city = values["city"]
-        state = values["state"]
-        postal_code = values["postal_code"]
-        gst_number = values["gst_number"].upper()
-
-        values["email"] = email
-        values["gst_number"] = gst_number
-
-        # Name validation
-        if not name:
-            errors["name"] = "Customer name is required."
-        elif len(name) < 2 or len(name) > 100:
-            errors["name"] = "Name must contain 2 to 100 characters."
-
-        # Email validation
-        if not email:
-            errors["email"] = "Email address is required."
-        else:
+        if user:
+            token = signing.dumps(
+                {"user_id": user.pk, "email": user.email},
+                salt="core.distributor_email_verification",
+            )
+            verification_url = request.build_absolute_uri(
+                reverse("verify_distributor_email", kwargs={"token": token})
+            )
             try:
-                validate_email(email)
-            except ValidationError:
-                errors["email"] = "Enter a valid email address."
-
-        # Phone validation
-        if not re.fullmatch(r"[0-9]{10}", phone):
-            errors["phone"] = "Phone number must contain exactly 10 digits."
-
-        # Check whether this GST number already exists
-        if gst_number and Customer.objects.filter(gst_number=gst_number).exists():
-            messages.error(request,"This GST number is already registered. Please enter a different GST number."
-         )
-            return redirect("customer_add")
-
-        # Address validation
-        if not address:
-            errors["address"] = "Billing address is required."
-        elif len(address) > 500:
-            errors["address"] = "Address cannot exceed 500 characters."
-
-        # City validation
-        if not city:
-            errors["city"] = "City is required."
-        elif len(city) > 100:
-            errors["city"] = "City cannot exceed 100 characters."
-
-        # State validation
-        if not state:
-            errors["state"] = "State is required."
-        elif len(state) > 100:
-            errors["state"] = "State cannot exceed 100 characters."
-
-        # PIN code validation (India: 6 digits, first digit non-zero)
-        if not re.fullmatch(r"[1-9][0-9]{5}", postal_code):
-            errors["postal_code"] = "Enter a valid 6-digit PIN code."
-
-        # Optional GSTIN validation
-        if gst_number and not re.fullmatch(
-            r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]",
-            gst_number,
-        ):
-            errors["gst_number"] = "Enter a valid 15-character GST number."
-
-        # Save only when every field is valid
-        if not errors:
-            try:
-                Customer.objects.create(
-                    name=name,
-                    email=email,
-                    phone=phone,
-                    address=address,
-                    city=city,
-                    state=state,
-                    postal_code=postal_code,
-                    gst_number=gst_number or None,
-                    distributor=request.user,
+                send_mail(
+                    subject="Verify your BillFlow email address",
+                    message=(
+                        "Follow this link within 24 hours to activate your "
+                        f"BillFlow distributor account:\n\n{verification_url}"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                    fail_silently=False,
                 )
+            except Exception:
+                # Keep the same public response to avoid exposing account state.
+                pass
 
-                messages.success(
-                    request,
-                    f"Customer '{name}' was added successfully!"
-                )
-                return redirect("customer_add")
+        messages.success(
+            request,
+            "If that address has a pending distributor account, a new "
+            "verification email has been sent.",
+        )
+        return redirect("resend_distributor_verification")
 
-            except ValidationError:
-                errors["general"] = (
-                    "Customer details could not be saved. "
-                    "Please check the information."
-                )
+    return render(request, "resend_distributor_verification.html")
+
+@login_required(login_url="distributor_login")
+def customer_add(request):
+    is_admin = request.user.is_staff or request.user.is_superuser
+    is_distributor_user = request.user.groups.filter(name="Distributor").exists()
+    if not is_admin and not is_distributor_user:
+        raise PermissionDenied
+
+    form = CustomerForm(
+        request.POST or None,
+        user=request.user,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        customer = form.save(commit=False)
+        if not is_admin:
+            # Never accept a distributor owner from posted form data.
+            customer.distributor = request.user
+        customer.save()
+        messages.success(
+            request,
+            f"Customer '{customer.name}' was added successfully.",
+        )
+        return redirect("customer_add")
 
     return render(
         request,
         "customer_add.html",
-        {
-            "errors": errors,
-            "values": values,
-        },
+        {"form": form, "is_admin": is_admin},
     )
 
 

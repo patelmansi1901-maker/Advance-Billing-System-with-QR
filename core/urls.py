@@ -21,6 +21,10 @@ urlpatterns = [
 
     path("distributor-register/", views.distributor_register, name="distributor_register",),
 
+    path("distributor-verify-email/<str:token>/", views.verify_distributor_email, name="verify_distributor_email"),
+
+    path("distributor-resend-verification/", views.resend_distributor_verification, name="resend_distributor_verification"),
+
     path("distributor-profile/edit/", views.update_distributor_profile, name="update_distributor_profile",),
 
     path("distributor-profile/", views.distributor_profile, name="distributor_profile",),

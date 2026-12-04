@@ -79,12 +79,12 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=3">
+    {% if request.user.is_staff %}<link rel="stylesheet" href="{% static 'css/admin_sidebar.css' %}?v=1">{% endif %}
 </head>
 
-<body class="app-page">
-{% include "includes/app_nav.html" %}
-<div class="app-content">
+<body class="{% if request.user.is_staff %}admin-shell{% else %}app-page{% endif %}">
+{% if request.user.is_staff %}<div class="admin-layout">{% include "includes/admin_sidebar.html" with active_page="invoices" %}<div class="admin-main">{% else %}{% include "includes/app_nav.html" %}<div class="app-content">{% endif %}
 <div class="invoice-container">
 
     <h2>Create New Invoice</h2>
@@ -221,7 +221,7 @@ function calculateTotal() {
 
 </script>
 
-</div>
+{% if request.user.is_staff %}</div></div>{% else %}</div>{% endif %}
 
 </body>
 </html>

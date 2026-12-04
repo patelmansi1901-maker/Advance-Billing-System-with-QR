@@ -66,6 +66,12 @@ a:focus-visible,button:focus-visible{outline:3px solid #9cc2ff;outline-offset:2p
     background: #f3f3f3;
 }
 
+.search-pill svg,.action-icon svg,.quick-action>b svg,.payment-symbol svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search-pill svg{width:16px;height:16px;flex:none}
+.quick-action>b svg{width:17px;height:17px}
+.payment-symbol svg{width:25px;height:25px}
+.text-link svg,.primary-button svg{display:inline-block;width:15px;height:15px;margin-left:4px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
 
 /* Dashboard logout button */
 

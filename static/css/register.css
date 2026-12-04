@@ -330,3 +330,96 @@ body {
         padding: 18px 12px;
     }
 }
+
+/* Match the login screen's navy background and blue accents. */
+body {
+    background:
+        radial-gradient(circle at 12% 12%, #1d3f78 0, transparent 38%),
+        radial-gradient(circle at 88% 88%, #173564 0, transparent 40%),
+        #0a1830;
+    color: #fff;
+}
+
+.register-card {
+    background: rgba(16, 35, 63, 0.97);
+    border: 1px solid #2a4166;
+    border-radius: 20px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+}
+
+.register-logo,
+.register-submit,
+.strength-bar {
+    background: linear-gradient(135deg, #2e82ff, #1453d6);
+}
+
+.register-brand-name,
+.register-title,
+.register-group label {
+    color: #fff;
+}
+
+.register-subtitle { color: #9cc2ff; }
+.register-description,.register-links,.register-footer,.field-hint,.strength-label,.password-rules { color: #a6b8d4; }
+.register-group input,.register-group select { border-color: #365174; background: #0c1d36; color: #fff; }
+.register-group input::placeholder { color: #8094b2; }
+.register-group input:focus,.register-group select:focus { border-color: #6ca2ff; box-shadow: 0 0 0 3px rgba(108, 162, 255, .16); }
+.input-prefix .prefix { border-color: #365174; background: #142b4a; color: #c0d2ec; }
+.toggle-password,.register-links a { color: #9cc2ff; }
+.register-submit:hover { background: #1453d6; }
+.register-message.success { border-color: #267755; background: #123d36; color: #a6efd0; }
+.register-message.error { border-color: #75404b; background: #462632; color: #ffc1c8; }
+.field-error { color: #ff9aa4; }
+.register-group input.is-invalid { border-color: #ff818c; }
+.strength-track { background: #29415f; }
+.password-rules li.valid,.password-rules li.valid::marker { color: #7fe0b8; }
+
+/* Distributor registration: warm ivory with sage accents, no navy palette. */
+body.distributor-register-page {
+    background:
+        radial-gradient(circle at 12% 10%, rgba(195, 216, 179, .48), transparent 35%),
+        radial-gradient(circle at 88% 88%, rgba(232, 213, 179, .48), transparent 38%),
+        #f5f4ed;
+    color: #27332d;
+}
+
+.distributor-register-page .register-card {
+    max-width: 510px;
+    background: rgba(255, 255, 252, .96);
+    border: 1px solid #e1e5d9;
+    border-radius: 18px;
+    box-shadow: 0 22px 60px rgba(47, 78, 57, .12);
+}
+
+.distributor-register-page .register-logo,
+.distributor-register-page .register-submit,
+.distributor-register-page .strength-bar {
+    background: linear-gradient(135deg, #4d8060, #35664c);
+}
+
+.distributor-register-page .register-brand-name,
+.distributor-register-page .register-title,
+.distributor-register-page .register-group label { color: #27372d; }
+.distributor-register-page .register-subtitle { color: #6b8c71; }
+.distributor-register-page .register-description,
+.distributor-register-page .register-links,
+.distributor-register-page .register-footer,
+.distributor-register-page .field-hint,
+.distributor-register-page .strength-label,
+.distributor-register-page .password-rules { color: #718075; }
+.distributor-register-page .register-group input,
+.distributor-register-page .register-group select { border-color: #d6ddd1; background: #fff; color: #27332d; }
+.distributor-register-page .register-group input::placeholder { color: #9aa69a; }
+.distributor-register-page .register-group input:focus,
+.distributor-register-page .register-group select:focus { border-color: #6f9a76; box-shadow: 0 0 0 3px rgba(111, 154, 118, .14); }
+.distributor-register-page .input-prefix .prefix { border-color: #d6ddd1; background: #f0f3eb; color: #58715e; }
+.distributor-register-page .toggle-password,
+.distributor-register-page .register-links a { color: #3d7554; }
+.distributor-register-page .register-submit:hover { background: #2f5b43; }
+.distributor-register-page .register-message.success { border-color: #c8dfcc; background: #edf6ed; color: #326044; }
+.distributor-register-page .register-message.error { border-color: #ecd0c9; background: #fbefed; color: #9b4038; }
+.distributor-register-page .field-error { color: #a4423a; }
+.distributor-register-page .register-group input.is-invalid { border-color: #c76b60; }
+.distributor-register-page .strength-track { background: #e4e9df; }
+.distributor-register-page .password-rules li.valid,
+.distributor-register-page .password-rules li.valid::marker { color: #3d7554; }

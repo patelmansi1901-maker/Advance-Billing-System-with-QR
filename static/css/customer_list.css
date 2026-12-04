@@ -1,0 +1,27 @@
+.customer-main{max-width:none}
+.customer-main .topbar-actions form{margin:0}
+.customer-logout{padding:10px 14px;border:1px solid #e0e3df;border-radius:8px;background:#fff;color:#435675;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.customer-logout:hover{border-color:#f0a7a7;color:#c94c59}
+.customer-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:24px 0 18px}
+.customer-heading h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.4px}
+.customer-heading p{margin:7px 0 0;color:#7c8ba5;font-size:13px;line-height:1.6}
+.customer-heading .primary-button,.customer-search .primary-button{font-family:inherit;font-size:13px;font-weight:600;padding:12px 18px}
+.customer-stat{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:20px 22px;color:#7c8ba5;font-size:14px}
+.customer-stat strong{color:#172b4d;font-size:24px}
+.customer-table-panel{padding:20px}
+.customer-search{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.customer-search input{flex:1;min-width:0;padding:12px 14px;border:1px solid #dce4ef;border-radius:9px;background:#fff;color:#172b4d;font-family:inherit;font-size:13px;outline:none}
+.customer-search input:focus{border-color:#2468e8;box-shadow:0 0 0 3px #2468e81a}
+.customer-search input::placeholder{color:#9aa8bd}
+.customer-clear{color:#286bdf;font-size:12px;text-decoration:none;white-space:nowrap}
+.customer-table-panel table{min-width:780px}
+.customer-table-panel th{padding:14px 11px;font-size:11px;text-transform:uppercase}
+.customer-table-panel td{padding:14px 11px;font-size:12px}
+.customer-table-panel td strong{font-size:12px}
+.customer-actions{display:flex;align-items:center;gap:7px}
+.customer-actions form{margin:0}
+.customer-edit,.customer-delete{display:inline-block;padding:8px 11px;border:0;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;text-decoration:none;cursor:pointer}
+.customer-edit{background:#e5efff;color:#2468d8}
+.customer-delete{background:#fff0f0;color:#c83d4d}
+.customer-empty{text-align:center;padding:38px 14px!important;color:#7c8ba5!important;white-space:normal}
+@media(max-width:760px){.customer-heading{align-items:flex-start;flex-direction:column}.customer-table-panel{padding:15px}.customer-search{flex-wrap:wrap}.customer-search input{flex-basis:100%}.customer-search .primary-button{flex:1}.customer-clear{padding:10px}}

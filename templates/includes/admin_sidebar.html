@@ -1,0 +1,24 @@
+<aside class="admin-sidebar">
+    <a class="admin-brand" href="{% url 'admin_dashboard' %}">
+        <span class="admin-brand-mark">QR</span>
+        <span>Advanced Billing<small>SYSTEM WITH QR</small></span>
+    </a>
+    <p class="admin-sidebar-label">MAIN MENU</p>
+    <nav class="admin-nav" aria-label="Administrator workspace">
+        <a class="admin-nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">Dashboard</a>
+        <a class="admin-nav-link {% if active_page == 'customers' %}active{% endif %}" href="{% url 'customer_list' %}">Customers</a>
+        <a class="admin-nav-link {% if active_page == 'products' %}active{% endif %}" href="{% url 'product_list' %}">Products</a>
+        <a class="admin-nav-link {% if active_page == 'invoices' %}active{% endif %}" href="{% url 'invoice_list' %}">Invoices</a>
+        <a class="admin-nav-link {% if active_page == 'reports' %}active{% endif %}" href="{% url 'admin_reports' %}">Reports</a>
+        <a class="admin-nav-link {% if active_page == 'scan-qr' %}active{% endif %}" href="{% url 'decode_qr_invoice' %}">Scan Invoice QR</a>
+    </nav>
+    <p class="admin-sidebar-label admin-sidebar-secondary">ADMINISTRATION</p>
+    <nav class="admin-nav" aria-label="Administration">
+        <a class="admin-nav-link" href="{% url 'distributor_register' %}">Register Distributor</a>
+        <a class="admin-nav-link" href="{% url 'admin:index' %}">Django Administration</a>
+    </nav>
+    <div class="admin-sidebar-user">
+        <span class="admin-avatar">{{ request.user.username|first|upper }}</span>
+        <span><strong>{{ request.user.username }}</strong><small>Administrator</small></span>
+    </div>
+</aside>

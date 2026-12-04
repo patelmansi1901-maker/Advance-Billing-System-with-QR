@@ -7,7 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Advanced Billing System with QR</title>
 
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=4">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'css/admin_sidebar.css' %}?v=1">
 
     <style>
         * {
@@ -336,34 +338,13 @@
     </style>
 </head>
 
-<body>
+<body class="admin-shell">
 
-<div class="dashboard-layout">
+<div class="admin-layout">
 
-    <aside class="sidebar">
+    {% include "includes/admin_sidebar.html" with active_page="dashboard" %}
 
-        <div class="brand">
-            <h2>Advanced Billing</h2>
-            <p>SYSTEM WITH QR</p>
-        </div>
-
-        <div class="nav-heading">Main Menu</div>
-
-        <a href="{% url 'admin_dashboard' %}" class="active">Dashboard</a>
-        <a href="{% url 'customer_list' %}">Customers</a>
-        <a href="{% url 'product_list' %}">Products</a>
-        <a href="{% url 'invoice_list' %}">Invoices</a>
-        <a href="{% url 'admin_reports' %}">Reports</a>
-        <a href="{% url 'decode_qr_invoice' %}">Scan Invoice QR</a>
-
-        <div class="nav-heading">Administration</div>
-
-        <a href="{% url 'distributor_register' %}">Register Distributor</a>
-        <a href="{% url 'admin:index' %}">Django Administration</a>
-
-    </aside>
-
-    <main class="main-content">
+    <main class="main-content admin-main">
 
         <header class="topbar">
 
@@ -392,7 +373,7 @@
             {% endfor %}
         {% endif %}
 
-        <section class="welcome-section">
+        <section class="welcome-section card shadow-sm">
 
             <h2>Welcome to Advanced Billing System</h2>
 
@@ -406,29 +387,29 @@
 
         <section class="stats-grid">
 
-            <div class="stat-card">
+            <div class="stat-card card shadow-sm">
                 <h3>Total Customers</h3>
                 <p class="number">{{ total_customers|default:0 }}</p>
             </div>
 
-            <div class="stat-card">
+            <div class="stat-card card shadow-sm">
                 <h3>Total Products</h3>
                 <p class="number">{{ total_products|default:0 }}</p>
             </div>
 
-            <div class="stat-card">
+            <div class="stat-card card shadow-sm">
                 <h3>Total Invoices</h3>
                 <p class="number">{{ total_invoices|default:0 }}</p>
             </div>
 
-            <div class="stat-card">
+            <div class="stat-card card shadow-sm">
                 <h3>Total Distributors</h3>
                 <p class="number">{{ total_distributors|default:0 }}</p>
             </div>
 
         </section>
 
-        <section class="section-card">
+        <section class="section-card card shadow-sm">
 
             <div class="section-heading">
                 <h2>Quick Actions</h2>
@@ -456,7 +437,7 @@
 
         </section>
 
-        <section class="section-card">
+        <section class="section-card card shadow-sm">
 
             <div class="section-heading">
                 <h2>Recently Added Customers</h2>
@@ -468,7 +449,7 @@
 
             <div class="table-wrapper">
 
-                <table>
+                <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
                             <th>Customer Name</th>

@@ -113,7 +113,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=3">
 </head>
 
 <body class="app-page customer-page">
@@ -123,7 +123,13 @@
 
         <p class="bf-eyebrow">Customer Management</p>
         <h1 class="bf-title">Add New Customer</h1>
-        <p class="bf-subtitle">Enter the customer's details below. Fields marked * are required.</p>
+        <p class="bf-subtitle">
+            {% if is_admin %}
+                Add a customer for any distributor, or leave them unassigned. Fields marked * are required.
+            {% else %}
+                Add a customer to your distributor account. Fields marked * are required.
+            {% endif %}
+        </p>
 
         {% if messages %}
             {% for message in messages %}
@@ -136,142 +142,23 @@
             {% endfor %}
         {% endif %}
 
-        {% if errors.general %}
-            <div class="error-alert" role="alert">
-                {{ errors.general }}
-            </div>
-        {% endif %}
-
         <form method="post" action="{% url 'customer_add' %}">
             {% csrf_token %}
 
             <div class="customer-grid">
+                {% for field in form %}
+                    <div class="customer-field {% if field.name == 'address' or field.name == 'distributor' %}full-width{% endif %}">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
 
-                <div class="customer-field">
-                    <label for="name">Customer Name *</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value="{{ values.name|default:'' }}"
-                        required
-                        minlength="2"
-                        maxlength="100"
-                    >
-                    {% if errors.name %}
-                        <p class="field-error">{{ errors.name }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="customer-field">
-                    <label for="email">Email Address *</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value="{{ values.email|default:'' }}"
-                        required
-                        maxlength="254"
-                    >
-                    {% if errors.email %}
-                        <p class="field-error">{{ errors.email }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="customer-field">
-                    <label for="phone">Phone Number *</label>
-                    <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        value="{{ values.phone|default:'' }}"
-                        required
-                        pattern="[0-9]{10}"
-                        maxlength="10"
-                        inputmode="numeric"
-                        title="Enter exactly 10 digits."
-                    >
-                    {% if errors.phone %}
-                        <p class="field-error">{{ errors.phone }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="customer-field">
-                    <label for="gst_number">GST Number (Optional)</label>
-                    <input
-                        type="text"
-                        id="gst_number"
-                        name="gst_number"
-                        value="{{ values.gst_number|default:'' }}"
-                        maxlength="15"
-                        pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][A-Za-z0-9][Zz][A-Za-z0-9]"
-                        title="Enter a valid 15-character GSTIN or leave blank."
-                    >
-                    {% if errors.gst_number %}
-                        <p class="field-error">{{ errors.gst_number }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="customer-field full-width">
-                    <label for="address">Billing Address *</label>
-                    <textarea
-                        id="address"
-                        name="address"
-                        required
-                        maxlength="500"
-                    >{{ values.address|default:'' }}</textarea>
-                    {% if errors.address %}
-                        <p class="field-error">{{ errors.address }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="customer-field">
-                    <label for="city">City *</label>
-                    <input
-                        type="text"
-                        id="city"
-                        name="city"
-                        value="{{ values.city|default:'' }}"
-                        required
-                        maxlength="100"
-                    >
-                    {% if errors.city %}
-                        <p class="field-error">{{ errors.city }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="customer-field">
-                    <label for="state">State *</label>
-                    <input
-                        type="text"
-                        id="state"
-                        name="state"
-                        value="{{ values.state|default:'' }}"
-                        required
-                        maxlength="100"
-                    >
-                    {% if errors.state %}
-                        <p class="field-error">{{ errors.state }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="customer-field">
-                    <label for="postal_code">PIN Code *</label>
-                    <input
-                        type="text"
-                        id="postal_code"
-                        name="postal_code"
-                        value="{{ values.postal_code|default:'' }}"
-                        required
-                        pattern="[0-9]{6}"
-                        maxlength="6"
-                        inputmode="numeric"
-                        title="Enter a 6-digit PIN code."
-                    >
-                    {% if errors.postal_code %}
-                        <p class="field-error">{{ errors.postal_code }}</p>
-                    {% endif %}
-                </div>
+                {% for error in form.non_field_errors %}
+                    <p class="field-error full-width" role="alert">{{ error }}</p>
+                {% endfor %}
 
             </div>
 
@@ -281,7 +168,7 @@
         </form>
 
         <div class="customer-footer">
-            <a href="{% url 'customer_list' %}">← Back to Customers</a>
+            <a href="{% url 'customer_list' %}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6 6-6-6 6-6"/></svg> Back to Customers</a>
         </div>
 
     </main>

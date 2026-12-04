@@ -8,7 +8,8 @@
 
     <title>Distributor Dashboard | Advanced Billing System with QR</title>
 
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=4">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=5">
 </head>
 
 <body class="dashboard-body">
@@ -117,7 +118,7 @@
             <div class="topbar-actions">
 
                 <span class="search-pill">
-                    ⌕
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
                     <span>Advanced Billing System</span>
                 </span>
 
@@ -279,7 +280,7 @@
 
 
             <!-- MY BUSINESS ACTIVITY -->
-            <section class="panel">
+            <section class="panel card shadow-sm">
 
                 <div class="panel-header">
 
@@ -349,7 +350,7 @@
 
 
             <!-- QUICK ACTIONS -->
-            <section class="panel">
+            <section class="panel card shadow-sm">
 
                 <div class="panel-header">
 
@@ -374,7 +375,7 @@
                             <small>Generate a bill with QR code</small>
                         </span>
 
-                        <b>›</b>
+                        <b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></b>
 
                     </a>
 
@@ -383,14 +384,14 @@
                     <a class="quick-action"
                        href="{% url 'customer_add' %}">
 
-                        <span class="action-icon action-green">＋</span>
+                        <span class="action-icon action-green"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
 
                         <span>
                             <strong>Add Customer</strong>
                             <small>Save customer information</small>
                         </span>
 
-                        <b>›</b>
+                        <b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></b>
 
                     </a>
 
@@ -399,14 +400,14 @@
                     <a class="quick-action"
                        href="{% url 'product_add' %}">
 
-                        <span class="action-icon action-purple">▦</span>
+                        <span class="action-icon action-purple"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-6v-2"/></svg></span>
 
                         <span>
                             <strong>Add Product</strong>
                             <small>Add an item to inventory</small>
                         </span>
 
-                        <b>›</b>
+                        <b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></b>
 
                     </a>
 
@@ -415,14 +416,14 @@
                     <a class="quick-action"
                        href="{% url 'update_distributor_profile' %}">
 
-                        <span class="action-icon action-orange">✎</span>
+                        <span class="action-icon action-orange"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11.5-11.5a2.1 2.1 0 0 0-3-3L5 17"/><path d="m14.5 6.5 3 3"/></svg></span>
 
                         <span>
                             <strong>Update Profile</strong>
                             <small>Edit your account details</small>
                         </span>
 
-                        <b>›</b>
+                        <b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></b>
 
                     </a>
 
@@ -448,7 +449,7 @@
 
                 <a class="text-link"
                    href="{% url 'customer_list' %}">
-                    View all →
+                    View all <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </a>
 
             </div>
@@ -458,7 +459,7 @@
 
                 <div class="table-wrap">
 
-                    <table>
+                    <table class="table table-hover align-middle mb-0">
 
                         <thead>
                             <tr>
@@ -531,7 +532,7 @@
         <!-- QR VERIFICATION -->
         <section class="payment-banner">
 
-            <div class="payment-symbol">⌗</div>
+            <div class="payment-symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-6v-2"/></svg></div>
 
             <div>
                 <h2>Invoice QR Verification</h2>
@@ -543,7 +544,7 @@
 
             <a class="primary-button"
                href="{% url 'decode_qr_invoice' %}">
-                Scan QR →
+                Scan QR <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
             </a>
 
         </section>

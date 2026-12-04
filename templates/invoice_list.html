@@ -3,6 +3,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=5">
+    {% if request.user.is_staff %}<link rel="stylesheet" href="{% static 'css/admin_sidebar.css' %}?v=1">{% endif %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -190,7 +192,10 @@
     </style>
 </head>
 
-<body>
+<body class="dashboard-body">
+<div class="dashboard-layout{% if request.user.is_staff %} admin-layout{% endif %}">
+    {% if request.user.is_staff %}{% include "includes/admin_sidebar.html" with active_page="invoices" %}{% else %}{% include "includes/dashboard_sidebar.html" with active_page="invoices" %}{% endif %}
+    <div class="dashboard-main page-main{% if request.user.is_staff %} admin-main{% endif %}">
 
 <div class="page-container">
 
@@ -447,6 +452,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</div>
+</div>
 
 </body>
 </html>

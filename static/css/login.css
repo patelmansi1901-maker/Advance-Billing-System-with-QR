@@ -117,6 +117,8 @@ body {
     font-size: 29px;
 }
 
+.login-icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
 .portal-label {
     color: var(--primary-soft);
     text-align: center;
@@ -358,10 +360,14 @@ body {
 }
 
 .password-rules li::before {
-    content: "○";
+    content: "";
     position: absolute;
-    left: 2px;
-    top: 0;
+    left: 1px;
+    top: 4px;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
 }
 
 .password-rules li.met {
@@ -369,8 +375,14 @@ body {
 }
 
 .password-rules li.met::before {
-    content: "✓";
-    font-weight: 800;
+    top: 3px;
+    width: 6px;
+    height: 10px;
+    border: 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    border-radius: 0;
+    transform: rotate(45deg);
 }
 
 /* ---------- Buttons and links ---------- */

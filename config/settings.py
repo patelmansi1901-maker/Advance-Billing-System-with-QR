@@ -149,33 +149,33 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 import os
 
-# Gmail SMTP Configuration
+# Use Gmail SMTP when credentials are configured. In local development,
+# write email contents (including verification links) to the runserver console.
+_billing_email_user = os.environ.get("BILLING_EMAIL_HOST_USER", "")
+_billing_email_password = os.environ.get("BILLING_EMAIL_HOST_PASSWORD", "")
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-
-        "OPTIONS": {
-            "host": "smtp.gmail.com",
-            "port": 587,
-            "use_tls": True,
-
-            "username": os.environ.get(
-                "BILLING_EMAIL_HOST_USER", ""
-            ),
-
-            "password": os.environ.get(
-                "BILLING_EMAIL_HOST_PASSWORD", ""
-            ),
-
-            "timeout": 20,
+if _billing_email_user and _billing_email_password:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": "smtp.gmail.com",
+                "port": 587,
+                "use_tls": True,
+                "username": _billing_email_user,
+                "password": _billing_email_password,
+                "timeout": 20,
+            },
         },
-    },
-}
+    }
+else:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
 
-DEFAULT_FROM_EMAIL = os.environ.get(
-    "BILLING_EMAIL_HOST_USER", ""
-)
+DEFAULT_FROM_EMAIL = _billing_email_user or "billing@localhost"
 
 # Django Session Configuration
 

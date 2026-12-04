@@ -7,11 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Reports | BillFlow</title>
     <link rel="stylesheet" href="{% static 'css/reports.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/admin_sidebar.css' %}?v=1">
 </head>
-<body class="app-page">
-{% include "includes/app_nav.html" %}
-<div class="app-content">
+<body class="admin-shell">
+<div class="admin-layout">
+    {% include "includes/admin_sidebar.html" with active_page="reports" %}
+    <main class="admin-main">
 <div class="reports-page">
 
     <header class="reports-header">
@@ -315,6 +317,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 
+</main>
 </div>
 
 </body>

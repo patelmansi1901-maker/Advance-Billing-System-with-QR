@@ -3,6 +3,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=5">
+    {% if request.user.is_staff %}<link rel="stylesheet" href="{% static 'css/admin_sidebar.css' %}?v=1">{% endif %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -246,12 +248,13 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=3">
 </head>
 
-<body class="app-page">
-{% include "includes/app_nav.html" %}
-<div class="app-content">
+<body class="dashboard-body">
+<div class="dashboard-layout{% if request.user.is_staff %} admin-layout{% endif %}">
+    {% if request.user.is_staff %}{% include "includes/admin_sidebar.html" with active_page="scan-qr" %}{% else %}{% include "includes/dashboard_sidebar.html" with active_page="scan-qr" %}{% endif %}
+    <div class="dashboard-main page-main{% if request.user.is_staff %} admin-main{% endif %}">
 <div class="container">
 
     <!-- Django Toast Messages -->
@@ -265,9 +268,9 @@
 
                 <span class="toast-icon">
                     {% if message.tags == "success" %}
-                        ✓
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>
                     {% else %}
-                        !
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
                     {% endif %}
                 </span>
 
@@ -426,6 +429,9 @@
 
     });
 </script>
+
+</div>
+</div>
 
 </div>
 

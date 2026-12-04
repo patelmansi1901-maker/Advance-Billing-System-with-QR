@@ -1,14 +1,101 @@
 from decimal import Decimal
+import re
 
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import Product, Category
+from .models import Product, Category, Customer
 
 
 
 from django import forms
+from django.contrib.auth import get_user_model
 from .models import Product
+
+
+class CustomerForm(forms.ModelForm):
+    """Validate customer details and expose distributor assignment to admins."""
+
+    class Meta:
+        model = Customer
+        fields = [
+            "name", "email", "phone", "address", "city", "state",
+            "postal_code", "gst_number", "distributor",
+        ]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control", "autocomplete": "name"}),
+            "email": forms.EmailInput(attrs={"class": "form-control", "autocomplete": "email"}),
+            "phone": forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric", "maxlength": "10"}),
+            "address": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+            "city": forms.TextInput(attrs={"class": "form-control", "autocomplete": "address-level2"}),
+            "state": forms.TextInput(attrs={"class": "form-control", "autocomplete": "address-level1"}),
+            "postal_code": forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric", "maxlength": "6"}),
+            "gst_number": forms.TextInput(attrs={"class": "form-control", "maxlength": "15"}),
+            "distributor": forms.Select(attrs={"class": "form-control"}),
+        }
+        labels = {"name": "Customer name", "postal_code": "PIN code", "gst_number": "GST number (optional)"}
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.fields["gst_number"].required = False
+        self.fields["distributor"].required = False
+        self.fields["distributor"].empty_label = "Unassigned customer"
+        self.fields["distributor"].queryset = get_user_model().objects.none()
+
+        if user and (user.is_staff or user.is_superuser):
+            self.fields["distributor"].queryset = get_user_model().objects.filter(
+                groups__name="Distributor", is_active=True, is_staff=False
+            ).distinct().order_by("username")
+        else:
+            self.fields.pop("distributor")
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        if len(name) < 2:
+            raise ValidationError("Enter a customer name with at least 2 characters.")
+        return name
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
+
+    def clean_address(self):
+        address = self.cleaned_data["address"].strip()
+        if len(address) > 500:
+            raise ValidationError("Address cannot exceed 500 characters.")
+        return address
+
+    def clean_city(self):
+        city = self.cleaned_data["city"].strip()
+        if not city:
+            raise ValidationError("City is required.")
+        return city
+
+    def clean_state(self):
+        state = self.cleaned_data["state"].strip()
+        if not state:
+            raise ValidationError("State is required.")
+        return state
+
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"].strip()
+        if not re.fullmatch(r"[0-9]{10}", phone):
+            raise ValidationError("Phone number must contain exactly 10 digits.")
+        return phone
+
+    def clean_postal_code(self):
+        postal_code = self.cleaned_data["postal_code"].strip()
+        if not re.fullmatch(r"[1-9][0-9]{5}", postal_code):
+            raise ValidationError("Enter a valid 6-digit PIN code.")
+        return postal_code
+
+    def clean_gst_number(self):
+        gst_number = (self.cleaned_data.get("gst_number") or "").strip().upper()
+        if gst_number and not re.fullmatch(
+            r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]", gst_number
+        ):
+            raise ValidationError("Enter a valid 15-character GST number.")
+        return gst_number or None
 
 
 class ProductForm(forms.ModelForm):
